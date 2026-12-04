@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לומדים אנגלית – כיתה ג'</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Heebo',system-ui,sans-serif;background:linear-gradient(160deg,#ffe8f3,#e6f0ff 55%,#e8ffe9);min-height:100vh;color:#2b2b4a}
+#app{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{margin:6px 0 2px;font-size:30px;font-weight:900;text-align:center}
+.sub{text-align:center;opacity:.7;margin-bottom:14px}
+.card{background:#fff;border-radius:24px;box-shadow:0 6px 20px rgba(60,60,120,.12);padding:18px}
+.bar{height:14px;background:#eceaf7;border-radius:9px;overflow:hidden;margin:8px 0 4px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#ff9ac8,#ffb84d);border-radius:9px;transition:width .4s}
+.stars{font-weight:700;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:2px solid #d9d6ee;background:#fff;border-radius:18px;padding:8px 12px;font:700 15px Heebo;cursor:pointer;color:#2b2b4a}
+.chip.on{background:#6c5ce7;border-color:#6c5ce7;color:#fff}
+.small{font-size:14px;background:none;border:none;color:#6c5ce7;font-weight:700;cursor:pointer;padding:4px}
+.modes{display:grid;gap:12px;margin-top:14px}
+.mode{border:none;border-radius:22px;padding:16px;font:900 22px Heebo;color:#fff;cursor:pointer;text-align:right;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.mode small{display:block;font:400 14px Heebo;opacity:.9}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.mode .ic{font-size:36px}
+.m1{background:#ff7aa8}.m2{background:#4dabf7}.m3{background:#51cf66}.m4{background:#ffa94d}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.back{border:none;background:#fff;border-radius:14px;padding:8px 14px;font:700 15px Heebo;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.big{font-size:96px;line-height:1.1;text-align:center}
+.en{direction:ltr;unicode-bidi:isolate;font-weight:900;text-align:center}
+.word{font-size:44px;margin:6px 0}
+.he{font-size:30px;text-align:center;font-weight:700;color:#6c5ce7;min-height:42px}
+.speak{display:block;margin:10px auto;border:none;background:#ffd43b;border-radius:50%;width:68px;height:68px;font-size:32px;cursor:pointer;box-shadow:0 4px 0 #e0ae00}
+.nav{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;border:none;border-radius:18px;padding:14px;font:900 18px Heebo;background:#6c5ce7;color:#fff;cursor:pointer;box-shadow:0 4px 0 #4a3db3}
+.btn.alt{background:#fff;color:#6c5ce7;box-shadow:0 4px 0 #d9d6ee}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.opt{border:3px solid #e1def5;background:#fff;border-radius:18px;padding:16px 8px;font:700 22px Heebo;cursor:pointer;color:#2b2b4a}
+.opt.ltr{direction:ltr;font-weight:900}
+.opt.good{background:#d3f9d8;border-color:#40c057}
+.opt.bad{background:#ffe3e3;border-color:#fa5252}
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr;margin:14px 0}
+.slot{width:40px;height:50px;border-bottom:4px solid #b9b3e0;font:900 30px Heebo;text-align:center;line-height:48px;color:#2b2b4a}
+.slot.sp{border:none;width:18px}
+.tile{width:50px;height:54px;border:none;border-radius:14px;background:#4dabf7;color:#fff;font:900 28px Heebo;cursor:pointer;box-shadow:0 4px 0 #2d84c9}
+.tile.used{visibility:hidden}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-8px)}60%{transform:translateX(8px)}100%{transform:none}}
+.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.15)}}
+.res{text-align:center}.res .big{font-size:80px}
+.flipcard{cursor:pointer;user-select:none}
+.msg{text-align:center;font-weight:900;font-size:22px;min-height:30px;color:#2f9e44}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATS=[
+{id:'colors',name:'צבעים',icon:'🎨',w:[['Red','אדום','🔴'],['Yellow','צהוב','🟡'],['Blue','כחול','🔵'],['Green','ירוק','🟢'],['Orange','כתום','🟠'],['Pink','ורוד','🌸'],['Purple','סגול','🟣'],['Black','שחור','⚫'],['White','לבן','⚪'],['Brown','חום','🟤']]},
+{id:'numbers',name:'מספרים 1-10',icon:'🔢',w:[['One','אחד','1️⃣'],['Two','שניים','2️⃣'],['Three','שלושה','3️⃣'],['Four','ארבעה','4️⃣'],['Five','חמישה','5️⃣'],['Six','שישה','6️⃣'],['Seven','שבעה','7️⃣'],['Eight','שמונה','8️⃣'],['Nine','תשעה','9️⃣'],['Ten','עשרה','🔟']]},
+{id:'actions',name:'פעולות והוראות',icon:'🏃',w:[['Look at','להסתכל על','👀'],['Point to','להצביע על','👉'],['Listen','להקשיב','👂'],['Quiet','שקט','🤫'],['Stand up','לעמוד','🧍'],['Sit down','לשבת','🪑'],['Fall off','ליפול מ…','🤕'],['Jump','לקפוץ','🦘'],['Play','לשחק','🎮'],['Help','עזרה','🆘']]},
+{id:'more',name:'מילים נוספות',icon:'⭐',w:[['Monkey','קוף','🐵'],['Bed','מיטה','🛏️'],['Doctor','רופא','🧑‍⚕️'],['Boy','ילד','👦'],['Girl','ילדה','👧'],['Friend','חבר','🧑‍🤝‍🧑'],['House','בית','🏠'],['Yard','חצר','🏡'],['Up','למעלה','⬆️'],['Down','למטה','⬇️'],['Left','שמאל','⬅️'],['Right','ימין','➡️'],['Ball','כדור','⚽'],['Tree','עץ','🌳'],['Star','כוכב','⭐'],['Woman','אישה','🙋‍♀️']]},
+{id:'family',name:'משפחה',icon:'👨‍👩‍👧',w:[['Mother','אמא','👩'],['Father','אבא','👨'],['Sister','אחות','👭'],['Brother','אח','👬'],['Baby','תינוק','👶'],['Family','משפחה','👨‍👩‍👧']]},
+{id:'feelings',name:'רגשות',icon:'😀',w:[['Happy','שמח','😀'],['Sad','עצוב','😢'],['Afraid','מפחד','😨'],['Angry','כועס','😠'],['Surprised','מופתע','😲']]},
+{id:'animals',name:'חיות',icon:'🐶',w:[['Dog','כלב','🐶'],['Cat','חתול','🐱']]},
+{id:'house',name:'בית וכיתה',icon:'🚪',w:[['Window','חלון','🪟'],['Door','דלת','🚪'],['Roof','גג','🏠']]},
+{id:'prep',name:'מילות יחס',icon:'📍',w:[['On','על','🔛'],['In','בתוך','📥'],['Under','מתחת','🔽'],['Near','ליד','📍']]},
+{id:'school',name:'בית ספר',icon:'🏫',w:[['School','בית ספר','🏫'],['Classroom','כיתה','📚'],['Teacher','מורה','🧑‍🏫'],['Pupil','תלמיד','🧒'],['Chair','כיסא','🪑'],['Desk','שולחן כתיבה','📝'],['Bag','תיק','🎒'],['Book','ספר','📖'],['Glue','דבק','🧴'],['Paper','נייר','📄'],['Pen','עט','🖊️'],['Pencil','עיפרון','✏️'],['Poster','כרזה','🖼️'],['Ruler','סרגל','📏'],['Scissors','מספריים','✂️']]},
+{id:'a',name:'אות A',icon:'🅰️',w:[['Ant','נמלה','🐜'],['Apple','תפוח','🍎'],['Ask','לשאול','❓'],['Alligator','תנין','🐊'],['Astronaut','אסטרונאוט','🧑‍🚀'],['Ambulance','אמבולנס','🚑']]},
+{id:'b',name:'אות B',icon:'🅱️',w:[['Balloon','בלון','🎈'],['Bus','אוטובוס','🚌'],['Banana','בננה','🍌'],['Big','גדול','🐘']]},
+{id:'c',name:'אות C',icon:'🍰',w:[['Cake','עוגה','🍰'],['Clown','ליצן','🤡'],['Crayons','צבעי שעווה','🖍️'],['Camp','מחנה','⛺']]},
+{id:'t',name:'אות T',icon:'📺',w:[['Television','טלוויזיה','📺'],['Telephone','טלפון','☎️'],['Test','מבחן','📝'],['Talk','לדבר','🗣️'],['Tea','תה','🍵'],['Table','שולחן','🍽️']]},
+{id:'s',name:'אות S',icon:'🐍',w:[['Stop','עצור','🛑'],['Snake','נחש','🐍'],['Small','קטן','🤏']]},
+{id:'e',name:'אות E',icon:'🥚',w:[['Egg','ביצה','🥚'],['Elephant','פיל','🐘'],['End','סוף','🔚']]}
+];
+const ALL=CATS.flatMap(c=>c.w.map(([en,he,em])=>({en,he,em,cat:c.id})));
+let stats=(()=>{try{return JSON.parse(localStorage.getItem('eng3v1'))||{w:{},stars:0}}catch(e){return{w:{},stars:0}}})();
+const save=()=>{try{localStorage.setItem('eng3v1',JSON.stringify(stats))}catch(e){}};
+const S={view:'home',sel:new Set(CATS.map(c=>c.id)),token:0};
+const $=document.getElementById('app');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>ALL.filter(w=>S.sel.has(w.cat));
+const mastered=w=>(stats.w[w.en]||0)>=2;
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function credit(w,ok){const c=stats.w[w.en]||0;stats.w[w.en]=ok?c+1:Math.max(0,c-1);save()}
+function go(v){S.token++;S.view=v;render()}
+function later(fn,ms){const t=S.token;setTimeout(()=>{if(t===S.token)fn()},ms)}
+
+function render(){({home,cards,quiz,spell,result})[S.view]()}
+
+function home(){
+ const p=pool(),m=ALL.filter(mastered).length;
+ $.innerHTML=`<h1>🌈 לומדים אנגלית</h1><div class="sub">מילים לכיתה ג'</div>
+ <div class="card"><div class="stars">⭐ ${stats.stars} כוכבים &nbsp;·&nbsp; ✅ ${m} מילים נלמדו מתוך ${ALL.length}</div>
+ <div class="bar"><i style="width:${m/ALL.length*100}%"></i></div></div>
+ <div class="card" style="margin-top:12px"><b>מה רוצים לתרגל?</b>
+ <button class="small" onclick="selAll(true)">הכול</button><button class="small" onclick="selAll(false)">נקה</button>
+ <div class="chips">${CATS.map(c=>`<button class="chip ${S.sel.has(c.id)?'on':''}" onclick="tog('${c.id}')">${c.icon} ${c.name}</button>`).join('')}</div>
+ <div style="opacity:.7;font-size:14px">${p.length} מילים נבחרו</div></div>
+ <div class="modes" style="${p.length<1?'opacity:.4;pointer-events:none':''}">
+ <button class="mode m1" onclick="startCards()"><span class="ic">🃏</span><span>כרטיסיות<small>רואים, שומעים ולומדים</small></span></button>
+ <button class="mode m2" onclick="startQuiz()"><span class="ic">🎯</span><span>חידון<small>בוחרים את התשובה הנכונה</small></span></button>
+ <button class="mode m3" onclick="startSpell()"><span class="ic">🔤</span><span>איות<small>מרכיבים את המילה מאותיות</small></span></button>
+ <button class="mode m4" onclick="startListen()"><span class="ic">🎧</span><span>שמיעה<small>שומעים ובוחרים את המילה</small></span></button></div>`;
+}
+function tog(id){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);home()}
+function selAll(on){S.sel=new Set(on?CATS.map(c=>c.id):[]);home()}
+
+/* flashcards */
+function startCards(){S.deck=shuffle(pool());S.i=0;S.flip=false;go('cards');speak(S.deck[0].en)}
+function cards(){
+ const w=S.deck[S.i];
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ חזרה</button><span>${S.i+1} / ${S.deck.length}</span></div>
+ <div class="card flipcard" onclick="flip()"><div class="big">${w.em}</div><div class="en word">${w.en}</div>
+ <div class="he">${S.flip?w.he:'👆 לחצו כדי לראות בעברית'}</div></div>
+ <button class="speak" onclick="speak('${w.en}')">🔊</button>
+ <div class="nav"><button class="btn alt" onclick="step(-1)">→ הקודם</button><button class="btn" onclick="step(1)">הבא ←</button></div>`;
+}
+function flip(){S.flip=!S.flip;speak(S.deck[S.i].en);cards()}
+function step(d){S.i=(S.i+d+S.deck.length)%S.deck.length;S.flip=false;cards();speak(S.deck[S.i].en)}
+
+/* quiz + listen */
+function startQuiz(){mkQuiz(['he','en'])}
+function startListen(){mkQuiz(['listen'])}
+function mkQuiz(types){
+ const p=pool(),qs=shuffle(p).slice(0,10).map(w=>{
+  const type=types[Math.floor(Math.random()*types.length)];
+  const pl=p.length>=4?p:ALL;
+  const key=type==='he'?'he':'en';
+  const wrong=shuffle(pl.filter(x=>x[key]!==w[key])).slice(0,3);
+  return{w,type,opts:shuffle([w,...wrong])};
+ });
+ S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types[0]==='listen'?'listen':'quiz';go('quiz');speakQ();
+}
+function speakQ(){const q=S.q[S.qi];if(q.type!=='he'&&q.type!=='en')speak(q.w.en);else if(q.type==='he')speak(q.w.en)}
+function quiz(){
+ const q=S.q[S.qi],w=q.w;
+ let head;
+ if(q.type==='he')head=`<div class="big">${w.em}</div><div class="en word">${w.en}</div><div class="he">מה זה בעברית?</div>`;
+ else if(q.type==='en')head=`<div class="big">${w.em}</div><div class="he">${w.he}</div><div class="he" style="font-size:18px;color:#888">איך אומרים באנגלית?</div>`;
+ else head=`<div class="he">🎧 מה שמעתם?</div>`;
+ const spk=q.type==='en'?'':`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button><span>שאלה ${S.qi+1} / ${S.q.length} · ⭐ ${S.score}</span></div>
+ <div class="card">${head}${spk}</div>
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':'ltr'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:o.en}</button>`).join('')}</div>`;
+}
+function ans(i){
+ if(S.locked)return;S.locked=true;
+ const q=S.q[S.qi],ok=q.opts[i]===q.w;
+ document.getElementById('o'+i).classList.add(ok?'good':'bad');
+ if(!ok)document.getElementById('o'+q.opts.indexOf(q.w)).classList.add('good');
+ if(ok)S.score++;credit(q.w,ok);speak(q.w.en);
+ later(()=>{S.locked=false;S.qi++;if(S.qi>=S.q.length){finish(S.score,S.q.length)}else{quiz();speakQ()}},ok?1100:1900);
+}
+
+/* spelling */
+function startSpell(){S.deck=shuffle(pool());S.i=0;S.score=0;nextSpell(true)}
+function nextSpell(first){
+ if(S.i>=Math.min(S.deck.length,10))return finish(S.score,Math.min(S.deck.length,10));
+ const w=S.deck[S.i],chars=[...w.en];
+ S.sp={w,chars,pos:0,tiles:shuffle(chars.map((c,k)=>({c,k})).filter(t=>t.c!==' ')),used:new Set(),mist:0,done:false};
+ if(first)go('spell');else spell();
+ speak(w.en);
+}
+function spell(){
+ const s=S.sp,w=s.w;
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button><span>מילה ${S.i+1} / ${Math.min(S.deck.length,10)} · ⭐ ${S.score}</span></div>
+ <div class="card"><div class="big">${w.em}</div><div class="he">${w.he}</div>
+ <button class="speak" onclick="speak('${w.en}')">🔊</button>
+ <div class="slots" id="slots">${s.chars.map((c,k)=>c===' '?'<div class="slot sp"></div>':`<div class="slot">${k<s.pos?c:''}</div>`).join('')}</div>
+ <div class="msg" id="msg"></div></div>
+ <div class="tiles">${s.tiles.map((t,j)=>`<button class="tile ${s.used.has(j)?'used':''}" id="t${j}" onclick="tap(${j})">${t.c.toLowerCase()}</button>`).join('')}</div>
+ <div class="nav"><button class="btn alt" onclick="skip()">דלג ←</button></div>`;
+}
+function tap(j){
+ const s=S.sp;if(s.done||s.used.has(j))return;
+ while(s.chars[s.pos]===' ')s.pos++;
+ if(s.tiles[j].c.toLowerCase()===s.chars[s.pos].toLowerCase()){
+  s.used.add(j);s.pos++;
+  if(s.chars[s.pos]===' ')s.pos++;
+  spell();
+  if(s.pos>=s.chars.length){
+   s.done=true;document.getElementById('msg').textContent='🎉 כל הכבוד!';
+   if(s.mist===0){S.score++;credit(s.w,true)}else credit(s.w,false);
+   speak(s.w.en);later(()=>{S.i++;nextSpell()},1500);
+  }
+ }else{
+  s.mist++;const b=document.getElementById('t'+j);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+ }
+}
+function skip(){credit(S.sp.w,false);S.i++;nextSpell()}
+
+/* result */
+function finish(score,total){
+ const r=score/total,st=r>=.9?3:r>=.6?2:1;stats.stars+=st;save();S.res={score,total,st};go('result');
+}
+function result(){
+ const {score,total,st}=S.res;
+ $.innerHTML=`<div class="card res"><div class="big pop">${'⭐'.repeat(st)}</div><h1>${st===3?'מעולה!':st===2?'יפה מאוד!':'אפשר לשפר, נסי שוב!'}</h1>
+ <p style="font-size:22px">${score} תשובות נכונות מתוך ${total}</p>
+ <p>קיבלת ${st} כוכבים · סה"כ ⭐ ${stats.stars}</p>
+ <div class="nav"><button class="btn alt" onclick="go('home')">לתפריט</button><button class="btn" onclick="again()">עוד פעם</button></div></div>`;
+}
+function again(){S.mode==='spell'?startSpell():S.mode==='listen'?startListen():startQuiz()}
+const _ss=startSpell;startSpell=function(){S.mode='spell';_ss()};
+render();
+</script>
+</body>
+</html>
