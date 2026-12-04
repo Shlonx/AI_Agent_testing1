@@ -40,7 +40,8 @@ h1{margin:6px 0 2px;font-size:30px;font-weight:900;text-align:center}
 .btn.alt{background:#fff;color:#6c5ce7;box-shadow:0 4px 0 #d9d6ee}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .opt{border:3px solid #e1def5;background:#fff;border-radius:18px;padding:16px 8px;font:700 22px Heebo;cursor:pointer;color:#2b2b4a}
-.opt.ltr{direction:ltr;font-weight:900}
+.opt.imgopt{padding:10px}
+.optpic{width:100%;max-width:110px;height:100px;object-fit:contain}
 .opt.good{background:#d3f9d8;border-color:#40c057}
 .opt.bad{background:#ffe3e3;border-color:#fa5252}
 .slots,.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr;margin:14px 0}
@@ -130,29 +131,28 @@ function flip(){S.flip=!S.flip;speak(S.deck[S.i].en);cards()}
 function step(d){S.i=(S.i+d+S.deck.length)%S.deck.length;S.flip=false;cards();speak(S.deck[S.i].en)}
 
 /* quiz + listen */
-function startQuiz(){mkQuiz(['he','en'])}
-function startListen(){mkQuiz(['listen'])}
+function startQuiz(){mkQuiz(['he','pic'])}
+function startListen(){mkQuiz(['pic'])}
 function mkQuiz(types){
  const p=pool(),qs=shuffle(p).slice(0,10).map(w=>{
   const type=types[Math.floor(Math.random()*types.length)];
   const pl=p.length>=4?p:ALL;
-  const key=type==='he'?'he':'en';
-  const wrong=shuffle(pl.filter(x=>x[key]!==w[key])).slice(0,3);
+  const key=type==='he'?'he':'em';
+  const wrong=shuffle(pl.filter(x=>x[key]!==w[key]&&x.em!==w.em)).slice(0,3);
   return{w,type,opts:shuffle([w,...wrong])};
  });
- S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types[0]==='listen'?'listen':'quiz';go('quiz');speakQ();
+ S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types.length===1?'listen':'quiz';go('quiz');speakQ();
 }
-function speakQ(){const q=S.q[S.qi];if(q.type!=='he'&&q.type!=='en')speak(q.w.en);else if(q.type==='he')speak(q.w.en)}
+function speakQ(){speak(S.q[S.qi].w.en)}
 function quiz(){
  const q=S.q[S.qi],w=q.w;
  let head;
- if(q.type==='he')head=`<div class="big">${pic(w.em)}</div><div class="en word">${w.en}</div><div class="he">מה זה בעברית?</div>`;
- else if(q.type==='en')head=`<div class="big">${pic(w.em)}</div><div class="he">${w.he}</div><div class="he" style="font-size:18px;color:#888">איך אומרים באנגלית?</div>`;
- else head=`<div class="he">🎧 מה שמעתם?</div>`;
- const spk=q.type==='en'?'':`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
+ if(q.type==='he')head=`<div class="big">${pic(w.em)}</div><div class="he">מה זה בעברית?</div>`;
+ else head=`<div class="he">🎧 מה שמעתם? בחרו את התמונה</div>`;
+ const spk=`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
  $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button><span>שאלה ${S.qi+1} / ${S.q.length} · ⭐ ${S.score}</span></div>
  <div class="card">${head}${spk}</div>
- <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':'ltr'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:o.en}</button>`).join('')}</div>`;
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':'imgopt'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:pic(o.em,'optpic')}</button>`).join('')}</div>`;
 }
 function ans(i){
  if(S.locked)return;S.locked=true;
