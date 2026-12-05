@@ -55,6 +55,14 @@ h1{margin:6px 0 2px;font-size:30px;font-weight:900;text-align:center}
 @keyframes pop{50%{transform:scale(1.15)}}
 .res{text-align:center}.res .big{font-size:80px}
 .flipcard{cursor:pointer;user-select:none}
+.hud{background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 4px 14px rgba(60,60,120,.12);margin-bottom:12px;position:sticky;top:8px;z-index:5}
+.hudtop{display:flex;justify-content:space-between;font-weight:900;font-size:19px}
+.hudtop b{color:#e8590c}
+.hud .bar{height:20px;margin:6px 0}
+.hud .bar>i{background:linear-gradient(90deg,#ffd43b,#ff922b)}
+.hudsub{display:flex;justify-content:space-between;font-size:14px;opacity:.75;font-weight:700}
+.gain{direction:ltr;text-align:center;font:900 26px Heebo;color:#e8590c;min-height:34px}
+.gain.show{animation:pop .6s}
 .msg{text-align:center;font-weight:900;font-size:22px;min-height:30px;color:#2f9e44}
 </style>
 </head>
@@ -81,9 +89,11 @@ const CATS=[
 {id:'e',name:'אות E',icon:'🥚',w:[['Egg','ביצה','1f95a'],['Elephant','פיל','1f418'],['End','סוף','1f51a']]}
 ];
 const ALL=CATS.flatMap(c=>c.w.map(([en,he,em])=>({en,he,em,cat:c.id})));
-let stats=(()=>{try{return JSON.parse(localStorage.getItem('eng3v1'))||{w:{},stars:0}}catch(e){return{w:{},stars:0}}})();
+let stats=(()=>{try{return JSON.parse(localStorage.getItem('eng3v1'))||{w:{},stars:0,total:0}}catch(e){return{w:{},stars:0,total:0}}})();
+stats.total=stats.total||0;
 const save=()=>{try{localStorage.setItem('eng3v1',JSON.stringify(stats))}catch(e){}};
-const S={view:'home',sel:new Set(CATS.map(c=>c.id)),token:0};
+const GOAL=100,CAP=15;
+const S={pts:0,streak:0,answered:0,gain:'',view:'home',sel:new Set(CATS.map(c=>c.id)),token:0};
 const pic=(f,c)=>`<img class="${c||'pic'}" src="img/${f}.svg" alt="">`;
 const $=document.getElementById('app');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -102,9 +112,9 @@ function render(){({home,cards,quiz,spell,result})[S.view]()}
 function home(){
  const p=pool(),m=ALL.filter(mastered).length;
  $.innerHTML=`<h1>🌈 לומדים אנגלית</h1><div class="sub">מילים לכיתה ג'</div>
- <div class="card"><div class="stars">⭐ ${stats.stars} כוכבים &nbsp;·&nbsp; ✅ ${m} מילים נלמדו מתוך ${ALL.length}</div>
+ <div class="card"><div class="stars">💎 ${stats.total||0} נקודות &nbsp;·&nbsp; ⭐ ${stats.stars} כוכבים<br>✅ ${m} מילים נלמדו מתוך ${ALL.length}</div>
  <div class="bar"><i style="width:${m/ALL.length*100}%"></i></div></div>
- <div class="card" style="margin-top:12px"><b>מה רוצים לתרגל?</b>
+ <div class="card" style="margin-top:12px"><b>מה רוצים לתרגל?</b> <span style="opacity:.7;font-size:14px">(כל משחק: ${GOAL} נקודות, כמה דקות)</span><br>
  <button class="small" onclick="selAll(true)">הכול</button><button class="small" onclick="selAll(false)">נקה</button>
  <div class="chips">${CATS.map(c=>`<button class="chip ${S.sel.has(c.id)?'on':''}" onclick="tog('${c.id}')">${c.icon} ${c.name}</button>`).join('')}</div>
  <div style="opacity:.7;font-size:14px">${p.length} מילים נבחרו</div></div>
@@ -134,14 +144,14 @@ function step(d){S.i=(S.i+d+S.deck.length)%S.deck.length;S.flip=false;cards();sp
 function startQuiz(){mkQuiz(['he','pic'])}
 function startListen(){mkQuiz(['pic'])}
 function mkQuiz(types){
- const p=pool(),qs=shuffle(p).slice(0,10).map(w=>{
+ const p=pool(),qs=shuffle(p).slice(0,CAP).map(w=>{
   const type=types[Math.floor(Math.random()*types.length)];
   const pl=p.length>=4?p:ALL;
   const key=type==='he'?'he':'em';
   const wrong=shuffle(pl.filter(x=>x[key]!==w[key]&&x.em!==w.em)).slice(0,3);
   return{w,type,opts:shuffle([w,...wrong])};
  });
- S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types.length===1?'listen':'quiz';go('quiz');speakQ();
+ resetSession();S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types.length===1?'listen':'quiz';go('quiz');speakQ();
 }
 function speakQ(){speak(S.q[S.qi].w.en)}
 function quiz(){
@@ -150,7 +160,7 @@ function quiz(){
  if(q.type==='he')head=`<div class="big">${pic(w.em)}</div><div class="he">מה זה בעברית?</div>`;
  else head=`<div class="he">🎧 מה שמעתם? בחרו את התמונה</div>`;
  const spk=`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
- $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button><span>שאלה ${S.qi+1} / ${S.q.length} · ⭐ ${S.score}</span></div>
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button></div>${hud()}
  <div class="card">${head}${spk}</div>
  <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':'imgopt'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:pic(o.em,'optpic')}</button>`).join('')}</div>`;
 }
@@ -159,22 +169,22 @@ function ans(i){
  const q=S.q[S.qi],ok=q.opts[i]===q.w;
  document.getElementById('o'+i).classList.add(ok?'good':'bad');
  if(!ok)document.getElementById('o'+q.opts.indexOf(q.w)).classList.add('good');
- if(ok)S.score++;credit(q.w,ok);speak(q.w.en);
- later(()=>{S.locked=false;S.qi++;if(S.qi>=S.q.length){finish(S.score,S.q.length)}else{quiz();speakQ()}},ok?1100:1900);
+ S.answered++;if(ok){S.score++;award(true)}else lose();credit(q.w,ok);speak(q.w.en);if(ok){const g=document.querySelector('.gain');g.textContent=S.gain;g.className='gain show'}
+ later(()=>{S.gain='';S.locked=false;S.qi++;if(sessionDone()||S.qi>=S.q.length){finish(S.score,S.answered)}else{quiz();speakQ()}},ok?1100:1900);
 }
 
 /* spelling */
-function startSpell(){S.deck=shuffle(pool());S.i=0;S.score=0;nextSpell(true)}
+function startSpell(){S.deck=shuffle(pool());S.i=0;S.score=0;resetSession();nextSpell(true)}
 function nextSpell(first){
- if(S.i>=Math.min(S.deck.length,10))return finish(S.score,Math.min(S.deck.length,10));
- const w=S.deck[S.i],chars=[...w.en];
+ if(sessionDone()||S.i>=Math.min(S.deck.length,CAP))return finish(S.score,Math.max(1,S.answered));
+ S.gain='';const w=S.deck[S.i],chars=[...w.en];
  S.sp={w,chars,pos:0,tiles:shuffle(chars.map((c,k)=>({c,k})).filter(t=>t.c!==' ')),used:new Set(),mist:0,done:false};
  if(first)go('spell');else spell();
  speak(w.en);
 }
 function spell(){
  const s=S.sp,w=s.w;
- $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button><span>מילה ${S.i+1} / ${Math.min(S.deck.length,10)} · ⭐ ${S.score}</span></div>
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button></div>${hud()}
  <div class="card"><div class="big">${pic(w.em)}</div><div class="he">${w.he}</div>
  <button class="speak" onclick="speak('${w.en}')">🔊</button>
  <div class="slots" id="slots">${s.chars.map((c,k)=>c===' '?'<div class="slot sp"></div>':`<div class="slot">${k<s.pos?c:''}</div>`).join('')}</div>
@@ -190,30 +200,47 @@ function tap(j){
   if(s.chars[s.pos]===' ')s.pos++;
   spell();
   if(s.pos>=s.chars.length){
-   s.done=true;document.getElementById('msg').textContent='🎉 כל הכבוד!';
-   if(s.mist===0){S.score++;credit(s.w,true)}else credit(s.w,false);
+   s.done=true;S.answered++;
+   if(s.mist===0){S.score++;award(true);credit(s.w,true)}else{award(false);credit(s.w,false)}
+   spell();document.getElementById('msg').textContent='🎉 כל הכבוד!';
    speak(s.w.en);later(()=>{S.i++;nextSpell()},1500);
   }
  }else{
   s.mist++;const b=document.getElementById('t'+j);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
  }
 }
-function skip(){credit(S.sp.w,false);S.i++;nextSpell()}
+function skip(){S.answered++;lose();credit(S.sp.w,false);S.i++;nextSpell()}
 
 /* result */
 function finish(score,total){
- const r=score/total,st=r>=.9?3:r>=.6?2:1;stats.stars+=st;save();S.res={score,total,st};go('result');
+ const r=score/total,st=r>=.9?3:r>=.6?2:1;stats.stars+=st;save();const sec=Math.round((Date.now()-S.t0)/1000);S.res={score,total,st,pts:S.pts,time:Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};go('result');
 }
 function result(){
- const {score,total,st}=S.res;
+ const {score,total,st,pts,time}=S.res;
  $.innerHTML=`<div class="card res"><div class="big pop">${pic('2b50').repeat(st)}</div><h1>${st===3?'מעולה!':st===2?'יפה מאוד!':'אפשר לשפר, נסי שוב!'}</h1>
  <p style="font-size:22px">${score} תשובות נכונות מתוך ${total}</p>
- <p>קיבלת ${st} כוכבים · סה"כ ⭐ ${stats.stars}</p>
+ <p style="font-size:26px;font-weight:900;color:#e8590c">⭐ ${pts} נקודות!</p><p>💎 סה"כ שלך: ${stats.total} · ⏱️ ${time} דקות</p>
  <div class="nav"><button class="btn alt" onclick="go('home')">לתפריט</button><button class="btn" onclick="again()">עוד פעם</button></div></div>`;
 }
 function again(){S.mode==='spell'?startSpell():S.mode==='listen'?startListen():startQuiz()}
 const _ss=startSpell;startSpell=function(){S.mode='spell';_ss()};
 render();
+function resetSession(){S.pts=0;S.streak=0;S.answered=0;S.gain='';S.t0=Date.now()}
+function hud(){
+ const rem=Math.max(0,GOAL-S.pts);
+ const msg=rem===0?'סיימת!':rem<=20?'🔥 כמעט שם! עוד '+rem+' נקודות':'עוד '+rem+' נקודות לסיום';
+ return `<div class="hud"><div class="hudtop"><span>⭐ <b>${S.pts}</b> / ${GOAL}</span><span>${msg}</span></div>
+ <div class="bar"><i style="width:${Math.min(100,S.pts/GOAL*100)}%"></i></div>
+ <div class="hudsub"><span>${S.streak>1?'🔥 רצף של '+S.streak:'&nbsp;'}</span><span>💎 סה"כ שלך: ${stats.total}</span></div></div>
+ <div class="gain ${S.gain?'show':''}">${S.gain}</div>`;
+}
+function award(full){
+ S.streak=full?S.streak+1:0;
+ const g=full?Math.min(20,10+(S.streak-1)*2):5;
+ S.pts+=g;stats.total=(stats.total||0)+g;save();S.gain='+'+g+(S.streak>1?' 🔥':'');return g;
+}
+function lose(){S.streak=0;S.gain=''}
+const sessionDone=()=>S.pts>=GOAL||S.answered>=CAP;
 </script>
 </body>
 </html>
