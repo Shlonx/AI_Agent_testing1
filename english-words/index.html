@@ -90,7 +90,7 @@ const CATS=[
 ];
 const ALL=CATS.flatMap(c=>c.w.map(([en,he,em])=>({en,he,em,cat:c.id})));
 let stats=(()=>{try{return JSON.parse(localStorage.getItem('eng3v1'))||{w:{},stars:0,total:0}}catch(e){return{w:{},stars:0,total:0}}})();
-stats.total=stats.total||0;
+stats.total=stats.total||0;stats.d=stats.d||{};
 const save=()=>{try{localStorage.setItem('eng3v1',JSON.stringify(stats))}catch(e){}};
 const GOAL=100,CAP=15;
 const S={pts:0,streak:0,answered:0,gain:'',view:'home',sel:new Set(CATS.map(c=>c.id)),token:0};
@@ -98,12 +98,15 @@ const pic=(f,c)=>`<img class="${c||'pic'}" src="img/${f}.svg" alt="">`;
 const $=document.getElementById('app');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pool=()=>ALL.filter(w=>S.sel.has(w.cat));
-const mastered=w=>(stats.w[w.en]||0)>=2;
+const today=()=>new Date().toLocaleDateString('sv');
+const mastered=w=>(stats.w[w.en]||0)>=3&&(stats.d[w.en]||[]).length>=2;
+const prioritize=a=>a.map(w=>({w,k:(stats.w[w.en]||0)+(mastered(w)?3:0)+Math.random()*2})).sort((x,y)=>x.k-y.k).map(x=>x.w);
 let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
-function credit(w,ok){const c=stats.w[w.en]||0;stats.w[w.en]=ok?c+1:Math.max(0,c-1);save()}
+function credit(w,ok){const c=stats.w[w.en]||0;stats.w[w.en]=ok?c+1:Math.max(0,c-1);
+ if(ok){const d=stats.d[w.en]=stats.d[w.en]||[],t=today();if(!d.includes(t)){d.push(t);if(d.length>5)d.shift()}}save()}
 function go(v){S.token++;S.view=v;render()}
 function later(fn,ms){const t=S.token;setTimeout(()=>{if(t===S.token)fn()},ms)}
 
@@ -112,7 +115,7 @@ function render(){({home,cards,quiz,spell,result})[S.view]()}
 function home(){
  const p=pool(),m=ALL.filter(mastered).length;
  $.innerHTML=`<h1>🌈 לומדים אנגלית</h1><div class="sub">מילים לכיתה ג'</div>
- <div class="card"><div class="stars">💎 ${stats.total||0} נקודות &nbsp;·&nbsp; ⭐ ${stats.stars} כוכבים<br>✅ ${m} מילים נלמדו מתוך ${ALL.length}</div>
+ <div class="card"><div class="stars">💎 ${stats.total||0} נקודות &nbsp;·&nbsp; ⭐ ${stats.stars} כוכבים<br>✅ ${m} מילים נלמדו (3 תשובות נכונות בשני ימים שונים) מתוך ${ALL.length}</div>
  <div class="bar"><i style="width:${m/ALL.length*100}%"></i></div></div>
  <div class="card" style="margin-top:12px"><b>מה רוצים לתרגל?</b> <span style="opacity:.7;font-size:14px">(כל משחק: ${GOAL} נקודות, כמה דקות)</span><br>
  <button class="small" onclick="selAll(true)">הכול</button><button class="small" onclick="selAll(false)">נקה</button>
@@ -144,7 +147,7 @@ function step(d){S.i=(S.i+d+S.deck.length)%S.deck.length;S.flip=false;cards();sp
 function startQuiz(){mkQuiz(['he','pic'])}
 function startListen(){mkQuiz(['pic'])}
 function mkQuiz(types){
- const p=pool(),qs=shuffle(p).slice(0,CAP).map(w=>{
+ const p=pool(),qs=prioritize(p).slice(0,CAP).map(w=>{
   const type=types[Math.floor(Math.random()*types.length)];
   const pl=p.length>=4?p:ALL;
   const key=type==='he'?'he':'em';
@@ -174,7 +177,7 @@ function ans(i){
 }
 
 /* spelling */
-function startSpell(){S.deck=shuffle(pool());S.i=0;S.score=0;resetSession();nextSpell(true)}
+function startSpell(){S.deck=prioritize(pool());S.i=0;S.score=0;resetSession();nextSpell(true)}
 function nextSpell(first){
  if(sessionDone()||S.i>=Math.min(S.deck.length,CAP))return finish(S.score,Math.max(1,S.answered));
  S.gain='';const w=S.deck[S.i],chars=[...w.en];
