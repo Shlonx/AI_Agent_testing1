@@ -168,7 +168,7 @@ function quiz(){
  const q=S.q[S.qi],w=q.w;
  let head;
  if(q.type==='he')head=`<div class="big">${pic(w.em)}</div><div class="he">מה זה בעברית?</div>`;
- else if(q.type==='letter')head=`<div class="big">${pic(w.em)}</div><div class="he">באיזו אות מתחילה המילה?</div>`;
+ else if(q.type==='letter')head=`<div class="big">${pic(w.em)}</div><div class="he">${w.he}</div><div class="he" style="font-size:18px;color:#888">באיזו אות מתחילה המילה באנגלית?</div>`;
  else head=`<div class="he">🎧 מה שמעתם? בחרו את התמונה</div>`;
  const spk=q.type==='letter'?'':`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
  $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button></div>${hud()}
