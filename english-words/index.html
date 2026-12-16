@@ -40,6 +40,8 @@ h1{margin:6px 0 2px;font-size:30px;font-weight:900;text-align:center}
 .btn.alt{background:#fff;color:#6c5ce7;box-shadow:0 4px 0 #d9d6ee}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .opt{border:3px solid #e1def5;background:#fff;border-radius:18px;padding:16px 8px;font:700 22px Heebo;cursor:pointer;color:#2b2b4a}
+.opt.letter{direction:ltr;font-weight:900;font-size:40px;padding:14px 8px}
+.m5{background:#9775fa}
 .opt.imgopt{padding:10px}
 .optpic{width:100%;max-width:110px;height:100px;object-fit:contain}
 .opt.good{background:#d3f9d8;border-color:#40c057}
@@ -125,7 +127,8 @@ function home(){
  <button class="mode m1" onclick="startCards()"><span class="ic">🃏</span><span>כרטיסיות<small>רואים, שומעים ולומדים</small></span></button>
  <button class="mode m2" onclick="startQuiz()"><span class="ic">🎯</span><span>חידון<small>בוחרים את התשובה הנכונה</small></span></button>
  <button class="mode m3" onclick="startSpell()"><span class="ic">🔤</span><span>איות<small>מרכיבים את המילה מאותיות</small></span></button>
- <button class="mode m4" onclick="startListen()"><span class="ic">🎧</span><span>שמיעה<small>שומעים ובוחרים את המילה</small></span></button></div>`;
+ <button class="mode m4" onclick="startListen()"><span class="ic">🎧</span><span>שמיעה<small>שומעים ובוחרים את המילה</small></span></button>
+ <button class="mode m5" onclick="startLetter()"><span class="ic">🔠</span><span>אות ראשונה<small>איזו אות פותחת את המילה?</small></span></button></div>`;
 }
 function tog(id){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);home()}
 function selAll(on){S.sel=new Set(on?CATS.map(c=>c.id):[]);home()}
@@ -146,32 +149,37 @@ function step(d){S.i=(S.i+d+S.deck.length)%S.deck.length;S.flip=false;cards();sp
 /* quiz + listen */
 function startQuiz(){mkQuiz(['he','pic'])}
 function startListen(){mkQuiz(['pic'])}
+function startLetter(){mkQuiz(['letter'])}
 function mkQuiz(types){
  const p=pool(),qs=prioritize(p).slice(0,CAP).map(w=>{
   const type=types[Math.floor(Math.random()*types.length)];
+  if(type==='letter'){const L=w.en[0].toUpperCase();
+   const wrongL=shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>c!==L)).slice(0,3);
+   return{w,type,L,opts:shuffle([L,...wrongL])};}
   const pl=p.length>=4?p:ALL;
   const key=type==='he'?'he':'em';
   const wrong=shuffle(pl.filter(x=>x[key]!==w[key]&&x.em!==w.em)).slice(0,3);
   return{w,type,opts:shuffle([w,...wrong])};
  });
- resetSession();S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types.length===1?'listen':'quiz';go('quiz');speakQ();
+ resetSession();S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types[0]==='letter'?'letter':types.length===1?'listen':'quiz';go('quiz');speakQ();
 }
 function speakQ(){speak(S.q[S.qi].w.en)}
 function quiz(){
  const q=S.q[S.qi],w=q.w;
  let head;
  if(q.type==='he')head=`<div class="big">${pic(w.em)}</div><div class="he">מה זה בעברית?</div>`;
+ else if(q.type==='letter')head=`<div class="big">${pic(w.em)}</div><div class="he">באיזו אות מתחילה המילה?</div>`;
  else head=`<div class="he">🎧 מה שמעתם? בחרו את התמונה</div>`;
  const spk=`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
  $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button></div>${hud()}
  <div class="card">${head}${spk}</div>
- <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':'imgopt'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:pic(o.em,'optpic')}</button>`).join('')}</div>`;
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':q.type==='letter'?'letter':'imgopt'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:q.type==='letter'?o+' '+o.toLowerCase():pic(o.em,'optpic')}</button>`).join('')}</div>`;
 }
 function ans(i){
  if(S.locked)return;S.locked=true;
- const q=S.q[S.qi],ok=q.opts[i]===q.w;
+ const q=S.q[S.qi],right=q.type==='letter'?q.L:q.w,ok=q.opts[i]===right;
  document.getElementById('o'+i).classList.add(ok?'good':'bad');
- if(!ok)document.getElementById('o'+q.opts.indexOf(q.w)).classList.add('good');
+ if(!ok)document.getElementById('o'+q.opts.indexOf(right)).classList.add('good');
  S.answered++;if(ok){S.score++;award(true)}else lose();credit(q.w,ok);speak(q.w.en);if(ok){const g=document.querySelector('.gain');g.textContent=S.gain;g.className='gain show'}
  later(()=>{S.gain='';S.locked=false;S.qi++;if(sessionDone()||S.qi>=S.q.length){finish(S.score,S.answered)}else{quiz();speakQ()}},ok?1100:1900);
 }
@@ -225,7 +233,7 @@ function result(){
  <p style="font-size:26px;font-weight:900;color:#e8590c">⭐ ${pts} נקודות!</p><p>💎 סה"כ שלך: ${stats.total} · ⏱️ ${time} דקות</p>
  <div class="nav"><button class="btn alt" onclick="go('home')">לתפריט</button><button class="btn" onclick="again()">עוד פעם</button></div></div>`;
 }
-function again(){S.mode==='spell'?startSpell():S.mode==='listen'?startListen():startQuiz()}
+function again(){S.mode==='spell'?startSpell():S.mode==='letter'?startLetter():S.mode==='listen'?startListen():startQuiz()}
 const _ss=startSpell;startSpell=function(){S.mode='spell';_ss()};
 render();
 function resetSession(){S.pts=0;S.streak=0;S.answered=0;S.gain='';S.t0=Date.now()}
