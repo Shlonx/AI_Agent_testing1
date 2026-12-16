@@ -163,14 +163,14 @@ function mkQuiz(types){
  });
  resetSession();S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types[0]==='letter'?'letter':types.length===1?'listen':'quiz';go('quiz');speakQ();
 }
-function speakQ(){speak(S.q[S.qi].w.en)}
+function speakQ(){if(S.q[S.qi].type!=='letter')speak(S.q[S.qi].w.en)}
 function quiz(){
  const q=S.q[S.qi],w=q.w;
  let head;
  if(q.type==='he')head=`<div class="big">${pic(w.em)}</div><div class="he">מה זה בעברית?</div>`;
  else if(q.type==='letter')head=`<div class="big">${pic(w.em)}</div><div class="he">באיזו אות מתחילה המילה?</div>`;
  else head=`<div class="he">🎧 מה שמעתם? בחרו את התמונה</div>`;
- const spk=`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
+ const spk=q.type==='letter'?'':`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
  $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button></div>${hud()}
  <div class="card">${head}${spk}</div>
  <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':q.type==='letter'?'letter':'imgopt'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:q.type==='letter'?o+' '+o.toLowerCase():pic(o.em,'optpic')}</button>`).join('')}</div>`;
