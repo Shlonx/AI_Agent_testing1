@@ -41,7 +41,7 @@ h1{margin:6px 0 2px;font-size:30px;font-weight:900;text-align:center}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .opt{border:3px solid #e1def5;background:#fff;border-radius:18px;padding:16px 8px;font:700 22px Heebo;cursor:pointer;color:#2b2b4a}
 .opt.letter{direction:ltr;font-weight:900;font-size:40px;padding:14px 8px}
-.m5{background:#9775fa}
+.m5{background:#9775fa}.m6{background:#868e96}
 .opt.imgopt{padding:10px}
 .optpic{width:100%;max-width:110px;height:100px;object-fit:contain}
 .opt.good{background:#d3f9d8;border-color:#40c057}
@@ -65,6 +65,13 @@ h1{margin:6px 0 2px;font-size:30px;font-weight:900;text-align:center}
 .hudsub{display:flex;justify-content:space-between;font-size:14px;opacity:.75;font-weight:700}
 .gain{direction:ltr;text-align:center;font:900 26px Heebo;color:#e8590c;min-height:34px}
 .gain.show{animation:pop .6s}
+.game{margin-bottom:12px;padding:14px}
+.gtop,.gbot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gname{font-weight:900;font-size:19px}.gdate{font-size:13px;opacity:.65}
+.gbot{font-weight:700;font-size:15px}.gbot .ok{color:#2f9e44;font-weight:900}
+.btn.sm{flex:none;padding:8px 16px;font-size:16px}
+.resume{background:#fff3bf;border:3px solid #ffd43b;margin-top:12px;cursor:pointer;width:100%;text-align:right;font:900 18px Heebo;color:#2b2b4a;border-radius:20px;padding:14px;display:block}
+.resume small{display:block;font:700 14px Heebo;opacity:.8}
 .msg{text-align:center;font-weight:900;font-size:22px;min-height:30px;color:#2f9e44}
 </style>
 </head>
@@ -92,7 +99,7 @@ const CATS=[
 ];
 const ALL=CATS.flatMap(c=>c.w.map(([en,he,em])=>({en,he,em,cat:c.id})));
 let stats=(()=>{try{return JSON.parse(localStorage.getItem('eng3v1'))||{w:{},stars:0,total:0}}catch(e){return{w:{},stars:0,total:0}}})();
-stats.total=stats.total||0;stats.d=stats.d||{};
+stats.total=stats.total||0;stats.games=(stats.games||[]).filter(g=>g.answered>0).slice(0,15);stats.d=stats.d||{};
 const save=()=>{try{localStorage.setItem('eng3v1',JSON.stringify(stats))}catch(e){}};
 const GOAL=100,CAP=15;
 const S={pts:0,streak:0,answered:0,gain:'',view:'home',sel:new Set(CATS.map(c=>c.id)),token:0};
@@ -112,9 +119,10 @@ function credit(w,ok){const c=stats.w[w.en]||0;stats.w[w.en]=ok?c+1:Math.max(0,c
 function go(v){S.token++;S.view=v;render()}
 function later(fn,ms){const t=S.token;setTimeout(()=>{if(t===S.token)fn()},ms)}
 
-function render(){({home,cards,quiz,spell,result})[S.view]()}
+function render(){({home,cards,quiz,spell,result,history:showHistory})[S.view]()}
 
 function home(){
+ const last=stats.games.find(g=>g.answered>0&&!g.done);
  const p=pool(),m=ALL.filter(mastered).length;
  $.innerHTML=`<h1>🌈 לומדים אנגלית</h1><div class="sub">מילים לכיתה ג'</div>
  <div class="card"><div class="stars">💎 ${stats.total||0} נקודות &nbsp;·&nbsp; ⭐ ${stats.stars} כוכבים<br>✅ ${m} מילים נלמדו (3 תשובות נכונות בשני ימים שונים) מתוך ${ALL.length}</div>
@@ -123,12 +131,14 @@ function home(){
  <button class="small" onclick="selAll(true)">הכול</button><button class="small" onclick="selAll(false)">נקה</button>
  <div class="chips">${CATS.map(c=>`<button class="chip ${S.sel.has(c.id)?'on':''}" onclick="tog('${c.id}')">${c.icon} ${c.name}</button>`).join('')}</div>
  <div style="opacity:.7;font-size:14px">${p.length} מילים נבחרו</div></div>
+ ${last?`<button class="resume" onclick="resumeGame(${last.id})">▶️ להמשיך מאיפה שעצרת<small>${MODES[last.mode][0]} ${MODES[last.mode][1]} · ⭐ ${last.pts}/${GOAL}</small></button>`:''}
  <div class="modes" style="${p.length<1?'opacity:.4;pointer-events:none':''}">
  <button class="mode m1" onclick="startCards()"><span class="ic">🃏</span><span>כרטיסיות<small>רואים, שומעים ולומדים</small></span></button>
  <button class="mode m2" onclick="startQuiz()"><span class="ic">🎯</span><span>חידון<small>בוחרים את התשובה הנכונה</small></span></button>
  <button class="mode m3" onclick="startSpell()"><span class="ic">🔤</span><span>איות<small>מרכיבים את המילה מאותיות</small></span></button>
  <button class="mode m4" onclick="startListen()"><span class="ic">🎧</span><span>שמיעה<small>שומעים ובוחרים את המילה</small></span></button>
- <button class="mode m5" onclick="startLetter()"><span class="ic">🔠</span><span>אות ראשונה<small>איזו אות פותחת את המילה?</small></span></button></div>`;
+ <button class="mode m5" onclick="startLetter()"><span class="ic">🔠</span><span>אות ראשונה<small>איזו אות פותחת את המילה?</small></span></button>
+ <button class="mode m6" onclick="go('history')"><span class="ic">📅</span><span>המשחקים האחרונים<small>רואים מה שיחקת ואפשר להמשיך</small></span></button></div>`;
 }
 function tog(id){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);home()}
 function selAll(on){S.sel=new Set(on?CATS.map(c=>c.id):[]);home()}
@@ -180,7 +190,7 @@ function ans(i){
  const q=S.q[S.qi],right=q.type==='letter'?q.L:q.w,ok=q.opts[i]===right;
  document.getElementById('o'+i).classList.add(ok?'good':'bad');
  if(!ok)document.getElementById('o'+q.opts.indexOf(right)).classList.add('good');
- S.answered++;if(ok){S.score++;award(true)}else lose();credit(q.w,ok);speak(q.w.en);if(ok){const g=document.querySelector('.gain');g.textContent=S.gain;g.className='gain show'}
+ S.answered++;if(ok){S.score++;award(true)}else lose();credit(q.w,ok);saveGame(S.qi+1);speak(q.w.en);if(ok){const g=document.querySelector('.gain');g.textContent=S.gain;g.className='gain show'}
  later(()=>{S.gain='';S.locked=false;S.qi++;if(sessionDone()||S.qi>=S.q.length){finish(S.score,S.answered)}else{quiz();speakQ()}},ok?1100:1900);
 }
 
@@ -213,18 +223,18 @@ function tap(j){
   if(s.pos>=s.chars.length){
    s.done=true;S.answered++;
    if(s.mist===0){S.score++;award(true);credit(s.w,true)}else{award(false);credit(s.w,false)}
-   spell();document.getElementById('msg').textContent='🎉 כל הכבוד!';
+   saveGame(S.i+1);spell();document.getElementById('msg').textContent='🎉 כל הכבוד!';
    speak(s.w.en);later(()=>{S.i++;nextSpell()},1500);
   }
  }else{
   s.mist++;const b=document.getElementById('t'+j);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
  }
 }
-function skip(){S.answered++;lose();credit(S.sp.w,false);S.i++;nextSpell()}
+function skip(){S.answered++;lose();credit(S.sp.w,false);saveGame(S.i+1);S.i++;nextSpell()}
 
 /* result */
 function finish(score,total){
- const r=score/total,st=r>=.9?3:r>=.6?2:1;stats.stars+=st;save();const sec=Math.round((Date.now()-S.t0)/1000);S.res={score,total,st,pts:S.pts,time:Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};go('result');
+ const r=score/total,st=r>=.9?3:r>=.6?2:1;stats.stars+=st;save();const sec=Math.round((Date.now()-S.t0)/1000);saveGame(0,true,{st});S.res={score,total,st,pts:S.pts,time:Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};go('result');
 }
 function result(){
  const {score,total,st,pts,time}=S.res;
@@ -235,8 +245,37 @@ function result(){
 }
 function again(){S.mode==='spell'?startSpell():S.mode==='letter'?startLetter():S.mode==='listen'?startListen():startQuiz()}
 const _ss=startSpell;startSpell=function(){S.mode='spell';_ss()};
-render();
-function resetSession(){S.pts=0;S.streak=0;S.answered=0;S.gain='';S.t0=Date.now()}
+const MODES={quiz:['🎯','חידון'],listen:['🎧','שמיעה'],letter:['🔠','אות ראשונה'],spell:['🔤','איות']};
+const byEn=Object.fromEntries(ALL.map(w=>[w.en,w]));
+function snapshot(next){
+ if(S.mode==='spell')return{deck:S.deck.map(w=>w.en),i:next,score:S.score};
+ return{q:S.q.map(q=>({e:q.w.en,t:q.type,L:q.L,o:q.type==='letter'?q.opts:q.opts.map(o=>o.en)})),qi:next,score:S.score};
+}
+function saveGame(next,done,extra){
+ let g=stats.games.find(x=>x.id===S.gid);
+ if(!g){S.gid=Date.now();g={id:S.gid};stats.games.unshift(g);stats.games=stats.games.slice(0,15)}
+ Object.assign(g,{mode:S.mode,upd:Date.now(),pts:S.pts,answered:S.answered,streak:S.streak,score:S.score,el:Date.now()-S.t0,done:!!done,snap:done?null:snapshot(next)},extra||{});
+ save();
+}
+function resumeGame(id){
+ const g=stats.games.find(x=>x.id===id);if(!g||g.done||!g.snap)return;
+ S.gid=id;S.mode=g.mode;S.pts=g.pts;S.streak=g.streak||0;S.answered=g.answered;S.score=g.score||0;S.gain='';S.t0=Date.now()-(g.el||0);S.locked=false;
+ const sn=g.snap;
+ if(g.mode==='spell'){S.deck=sn.deck.map(e=>byEn[e]);S.i=sn.i;nextSpell(true)}
+ else{S.q=sn.q.map(x=>({w:byEn[x.e],type:x.t,L:x.L,opts:x.t==='letter'?x.o:x.o.map(e=>byEn[e])}));S.qi=sn.qi;
+  if(sessionDone()||S.qi>=S.q.length){finish(S.score,Math.max(1,S.answered));return}
+  go('quiz');speakQ()}
+}
+function showHistory(){
+ const gs=stats.games.filter(g=>g.answered>0);
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ חזרה</button><b>📅 המשחקים האחרונים</b></div>`+(gs.length?gs.map(g=>{
+  const [ic,nm]=MODES[g.mode]||['🎮','משחק'],pct=Math.min(100,g.pts/GOAL*100);
+  const d=new Date(g.upd).toLocaleString('he-IL',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  return `<div class="card game"><div class="gtop"><span class="gname">${ic} ${nm}</span><span class="gdate">${d}</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="gbot"><span>⭐ ${g.pts}/${GOAL} · ${g.score}/${g.answered} נכון</span>${g.done?'<span class="ok">✅ הושלם</span>':`<button class="btn sm" onclick="resumeGame(${g.id})">▶️ המשך</button>`}</div></div>`}).join(''):'<div class="card">עוד לא שיחקת. בואו נתחיל!</div>');
+}
+function resetSession(){S.gid=null;S.pts=0;S.streak=0;S.answered=0;S.gain='';S.t0=Date.now()}
 function hud(){
  const rem=Math.max(0,GOAL-S.pts);
  const msg=rem===0?'סיימת!':rem<=20?'🔥 כמעט שם! עוד '+rem+' נקודות':'עוד '+rem+' נקודות לסיום';
@@ -252,6 +291,7 @@ function award(full){
 }
 function lose(){S.streak=0;S.gain=''}
 const sessionDone=()=>S.pts>=GOAL||S.answered>=CAP;
+render();
 </script>
 </body>
 </html>
