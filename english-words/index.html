@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לומדים אנגלית – כיתה ג'</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Heebo',system-ui,sans-serif;background:linear-gradient(160deg,#ffe8f3,#e6f0ff 55%,#e8ffe9);min-height:100vh;color:#2b2b4a}
+#app{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{margin:6px 0 2px;font-size:30px;font-weight:900;text-align:center}
+.sub{text-align:center;opacity:.7;margin-bottom:14px}
+.card{background:#fff;border-radius:24px;box-shadow:0 6px 20px rgba(60,60,120,.12);padding:18px}
+.bar{height:14px;background:#eceaf7;border-radius:9px;overflow:hidden;margin:8px 0 4px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#ff9ac8,#ffb84d);border-radius:9px;transition:width .4s}
+.stars{font-weight:700;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:2px solid #d9d6ee;background:#fff;border-radius:18px;padding:8px 12px;font:700 15px Heebo;cursor:pointer;color:#2b2b4a}
+.chip.on{background:#6c5ce7;border-color:#6c5ce7;color:#fff}
+.small{font-size:14px;background:none;border:none;color:#6c5ce7;font-weight:700;cursor:pointer;padding:4px}
+.modes{display:grid;gap:12px;margin-top:14px}
+.mode{border:none;border-radius:22px;padding:16px;font:900 22px Heebo;color:#fff;cursor:pointer;text-align:right;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.mode small{display:block;font:400 14px Heebo;opacity:.9}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.mode .ic{font-size:36px}
+.m1{background:#ff7aa8}.m2{background:#4dabf7}.m3{background:#51cf66}.m4{background:#ffa94d}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.back{border:none;background:#fff;border-radius:14px;padding:8px 14px;font:700 15px Heebo;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.big{text-align:center;min-height:120px}
+.pic{width:120px;height:120px;object-fit:contain}
+.res .pic{width:64px;height:64px}
+.credit{text-align:center;font-size:12px;opacity:.6;margin-top:24px}
+.en{direction:ltr;unicode-bidi:isolate;font-weight:900;text-align:center}
+.word{font-size:44px;margin:6px 0}
+.he{font-size:30px;text-align:center;font-weight:700;color:#6c5ce7;min-height:42px}
+.speak{display:block;margin:10px auto;border:none;background:#ffd43b;border-radius:50%;width:68px;height:68px;font-size:32px;cursor:pointer;box-shadow:0 4px 0 #e0ae00}
+.nav{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;border:none;border-radius:18px;padding:14px;font:900 18px Heebo;background:#6c5ce7;color:#fff;cursor:pointer;box-shadow:0 4px 0 #4a3db3}
+.btn.alt{background:#fff;color:#6c5ce7;box-shadow:0 4px 0 #d9d6ee}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.opt{border:3px solid #e1def5;background:#fff;border-radius:18px;padding:16px 8px;font:700 22px Heebo;cursor:pointer;color:#2b2b4a}
+.opt.letter{direction:ltr;font-weight:900;font-size:40px;padding:14px 8px}
+.m5{background:#9775fa}.m6{background:#868e96}
+.opt.imgopt{padding:10px}
+.optpic{width:100%;max-width:110px;height:100px;object-fit:contain}
+.opt.good{background:#d3f9d8;border-color:#40c057}
+.opt.bad{background:#ffe3e3;border-color:#fa5252}
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr;margin:14px 0}
+.slot{width:40px;height:50px;border-bottom:4px solid #b9b3e0;font:900 30px Heebo;text-align:center;line-height:48px;color:#2b2b4a}
+.slot.sp{border:none;width:18px}
+.tile{width:50px;height:54px;border:none;border-radius:14px;background:#4dabf7;color:#fff;font:900 28px Heebo;cursor:pointer;box-shadow:0 4px 0 #2d84c9}
+.tile.used{visibility:hidden}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-8px)}60%{transform:translateX(8px)}100%{transform:none}}
+.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.15)}}
+.res{text-align:center}.res .big{font-size:80px}
+.flipcard{cursor:pointer;user-select:none}
+.hud{background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 4px 14px rgba(60,60,120,.12);margin-bottom:12px;position:sticky;top:8px;z-index:5}
+.hudtop{display:flex;justify-content:space-between;font-weight:900;font-size:19px}
+.hudtop b{color:#e8590c}
+.hud .bar{height:20px;margin:6px 0}
+.hud .bar>i{background:linear-gradient(90deg,#ffd43b,#ff922b)}
+.hudsub{display:flex;justify-content:space-between;font-size:14px;opacity:.75;font-weight:700}
+.gain{direction:ltr;text-align:center;font:900 26px Heebo;color:#e8590c;min-height:34px}
+.gain.show{animation:pop .6s}
+.game{margin-bottom:12px;padding:14px}
+.gtop,.gbot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gname{font-weight:900;font-size:19px}.gdate{font-size:13px;opacity:.65}
+.gbot{font-weight:700;font-size:15px}.gbot .ok{color:#2f9e44;font-weight:900}
+.btn.sm{flex:none;padding:8px 16px;font-size:16px}
+.resume{background:#fff3bf;border:3px solid #ffd43b;margin-top:12px;cursor:pointer;width:100%;text-align:right;font:900 18px Heebo;color:#2b2b4a;border-radius:20px;padding:14px;display:block}
+.resume small{display:block;font:700 14px Heebo;opacity:.8}
+.msg{text-align:center;font-weight:900;font-size:22px;min-height:30px;color:#2f9e44}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="credit">Images: Twemoji by Twitter, CC-BY 4.0</div>
+<script>
+const CATS=[
+{id:'colors',name:'צבעים',icon:'🎨',w:[['Red','אדום','1f534'],['Yellow','צהוב','1f7e1'],['Blue','כחול','1f535'],['Green','ירוק','1f7e2'],['Orange','כתום','1f7e0'],['Pink','ורוד','1f338'],['Purple','סגול','1f7e3'],['Black','שחור','26ab'],['White','לבן','26aa'],['Brown','חום','1f7e4']]},
+{id:'numbers',name:'מספרים 1-10',icon:'🔢',w:[['One','אחד','31-20e3'],['Two','שניים','32-20e3'],['Three','שלושה','33-20e3'],['Four','ארבעה','34-20e3'],['Five','חמישה','35-20e3'],['Six','שישה','36-20e3'],['Seven','שבעה','37-20e3'],['Eight','שמונה','38-20e3'],['Nine','תשעה','39-20e3'],['Ten','עשרה','1f51f']]},
+{id:'actions',name:'פעולות והוראות',icon:'🏃',w:[['Look at','להסתכל על','1f440'],['Point to','להצביע על','1f449'],['Listen','להקשיב','1f442'],['Quiet','שקט','1f92b'],['Stand up','לעמוד','1f9cd'],['Sit down','לשבת','1fa91'],['Fall off','ליפול מ…','1f915'],['Jump','לקפוץ','1f998'],['Play','לשחק','1f3ae'],['Help','עזרה','1f198']]},
+{id:'more',name:'מילים נוספות',icon:'⭐',w:[['Monkey','קוף','1f435'],['Bed','מיטה','1f6cf'],['Doctor','רופא','1f9d1-200d-2695-fe0f'],['Boy','ילד','1f466'],['Girl','ילדה','1f467'],['Friend','חבר','1f9d1-200d-1f91d-200d-1f9d1'],['House','בית','1f3e0'],['Yard','חצר','1f3e1'],['Up','למעלה','2b06'],['Down','למטה','2b07'],['Left','שמאל','2b05'],['Right','ימין','27a1'],['Ball','כדור','26bd'],['Tree','עץ','1f333'],['Star','כוכב','2b50'],['Woman','אישה','1f64b-200d-2640-fe0f']]},
+{id:'family',name:'משפחה',icon:'👨‍👩‍👧',w:[['Mother','אמא','1f469'],['Father','אבא','1f468'],['Sister','אחות','1f46d'],['Brother','אח','1f46c'],['Baby','תינוק','1f476'],['Family','משפחה','1f468-200d-1f469-200d-1f467']]},
+{id:'feelings',name:'רגשות',icon:'😀',w:[['Happy','שמח','1f600'],['Sad','עצוב','1f622'],['Afraid','מפחד','1f628'],['Angry','כועס','1f620'],['Surprised','מופתע','1f632']]},
+{id:'animals',name:'חיות',icon:'🐶',w:[['Dog','כלב','1f436'],['Cat','חתול','1f431']]},
+{id:'house',name:'בית וכיתה',icon:'🚪',w:[['Window','חלון','1fa9f'],['Door','דלת','1f6aa'],['Roof','גג','1f3e0']]},
+{id:'prep',name:'מילות יחס',icon:'📍',w:[['On','על','1f51b'],['In','בתוך','1f4e5'],['Under','מתחת','1f53d'],['Near','ליד','1f4cd']]},
+{id:'school',name:'בית ספר',icon:'🏫',w:[['School','בית ספר','1f3eb'],['Classroom','כיתה','1f4da'],['Teacher','מורה','1f9d1-200d-1f3eb'],['Pupil','תלמיד','1f9d2'],['Chair','כיסא','1fa91'],['Desk','שולחן כתיבה','1f4dd'],['Bag','תיק','1f392'],['Book','ספר','1f4d6'],['Glue','דבק','1f9f4'],['Paper','נייר','1f4c4'],['Pen','עט','1f58a'],['Pencil','עיפרון','270f'],['Poster','כרזה','1f5bc'],['Ruler','סרגל','1f4cf'],['Scissors','מספריים','2702']]},
+{id:'a',name:'אות A',icon:'🅰️',w:[['Ant','נמלה','1f41c'],['Apple','תפוח','1f34e'],['Ask','לשאול','2753'],['Alligator','תנין','1f40a'],['Astronaut','אסטרונאוט','1f9d1-200d-1f680'],['Ambulance','אמבולנס','1f691']]},
+{id:'b',name:'אות B',icon:'🅱️',w:[['Balloon','בלון','1f388'],['Bus','אוטובוס','1f68c'],['Banana','בננה','1f34c'],['Big','גדול','1f418']]},
+{id:'c',name:'אות C',icon:'🍰',w:[['Cake','עוגה','1f370'],['Clown','ליצן','1f921'],['Crayons','צבעי שעווה','1f58d'],['Camp','מחנה','26fa']]},
+{id:'t',name:'אות T',icon:'📺',w:[['Television','טלוויזיה','1f4fa'],['Telephone','טלפון','260e'],['Test','מבחן','1f4dd'],['Talk','לדבר','1f5e3'],['Tea','תה','1f375'],['Table','שולחן','1f37d']]},
+{id:'s',name:'אות S',icon:'🐍',w:[['Stop','עצור','1f6d1'],['Snake','נחש','1f40d'],['Small','קטן','1f90f']]},
+{id:'e',name:'אות E',icon:'🥚',w:[['Egg','ביצה','1f95a'],['Elephant','פיל','1f418'],['End','סוף','1f51a']]}
+];
+const ALL=CATS.flatMap(c=>c.w.map(([en,he,em])=>({en,he,em,cat:c.id})));
+let stats=(()=>{try{return JSON.parse(localStorage.getItem('eng3v1'))||{w:{},stars:0,total:0}}catch(e){return{w:{},stars:0,total:0}}})();
+stats.total=stats.total||0;stats.games=(stats.games||[]).filter(g=>g.answered>0).slice(0,15);stats.d=stats.d||{};
+const save=()=>{try{localStorage.setItem('eng3v1',JSON.stringify(stats))}catch(e){}};
+const GOAL=100,CAP=15;
+const S={pts:0,streak:0,answered:0,gain:'',view:'home',sel:new Set(CATS.map(c=>c.id)),token:0};
+const pic=(f,c)=>`<img class="${c||'pic'}" src="img/${f}.svg" alt="">`;
+const $=document.getElementById('app');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>ALL.filter(w=>S.sel.has(w.cat));
+const today=()=>new Date().toLocaleDateString('sv');
+const mastered=w=>(stats.w[w.en]||0)>=3&&(stats.d[w.en]||[]).length>=2;
+const prioritize=a=>a.map(w=>({w,k:(stats.w[w.en]||0)+(mastered(w)?3:0)+Math.random()*2})).sort((x,y)=>x.k-y.k).map(x=>x.w);
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function credit(w,ok){const c=stats.w[w.en]||0;stats.w[w.en]=ok?c+1:Math.max(0,c-1);
+ if(ok){const d=stats.d[w.en]=stats.d[w.en]||[],t=today();if(!d.includes(t)){d.push(t);if(d.length>5)d.shift()}}save()}
+function go(v){S.token++;S.view=v;render()}
+function later(fn,ms){const t=S.token;setTimeout(()=>{if(t===S.token)fn()},ms)}
+
+function render(){({home,cards,quiz,spell,result,history:showHistory})[S.view]()}
+
+function home(){
+ const last=stats.games.find(g=>g.answered>0&&!g.done);
+ const p=pool(),m=ALL.filter(mastered).length;
+ $.innerHTML=`<h1>🌈 לומדים אנגלית</h1><div class="sub">מילים לכיתה ג'</div>
+ <div class="card"><div class="stars">💎 ${stats.total||0} נקודות &nbsp;·&nbsp; ⭐ ${stats.stars} כוכבים<br>✅ ${m} מילים נלמדו (3 תשובות נכונות בשני ימים שונים) מתוך ${ALL.length}</div>
+ <div class="bar"><i style="width:${m/ALL.length*100}%"></i></div></div>
+ <div class="card" style="margin-top:12px"><b>מה רוצים לתרגל?</b> <span style="opacity:.7;font-size:14px">(כל משחק: ${GOAL} נקודות, כמה דקות)</span><br>
+ <button class="small" onclick="selAll(true)">הכול</button><button class="small" onclick="selAll(false)">נקה</button>
+ <div class="chips">${CATS.map(c=>`<button class="chip ${S.sel.has(c.id)?'on':''}" onclick="tog('${c.id}')">${c.icon} ${c.name}</button>`).join('')}</div>
+ <div style="opacity:.7;font-size:14px">${p.length} מילים נבחרו</div></div>
+ ${last?`<button class="resume" onclick="resumeGame(${last.id})">▶️ להמשיך מאיפה שעצרת<small>${MODES[last.mode][0]} ${MODES[last.mode][1]} · ⭐ ${last.pts}/${GOAL}</small></button>`:''}
+ <div class="modes" style="${p.length<1?'opacity:.4;pointer-events:none':''}">
+ <button class="mode m1" onclick="startCards()"><span class="ic">🃏</span><span>כרטיסיות<small>רואים, שומעים ולומדים</small></span></button>
+ <button class="mode m2" onclick="startQuiz()"><span class="ic">🎯</span><span>חידון<small>בוחרים את התשובה הנכונה</small></span></button>
+ <button class="mode m3" onclick="startSpell()"><span class="ic">🔤</span><span>איות<small>מרכיבים את המילה מאותיות</small></span></button>
+ <button class="mode m4" onclick="startListen()"><span class="ic">🎧</span><span>שמיעה<small>שומעים ובוחרים את המילה</small></span></button>
+ <button class="mode m5" onclick="startLetter()"><span class="ic">🔠</span><span>אות ראשונה<small>איזו אות פותחת את המילה?</small></span></button>
+ <button class="mode m6" onclick="go('history')"><span class="ic">📅</span><span>המשחקים האחרונים<small>רואים מה שיחקת ואפשר להמשיך</small></span></button></div>`;
+}
+function tog(id){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);home()}
+function selAll(on){S.sel=new Set(on?CATS.map(c=>c.id):[]);home()}
+
+/* flashcards */
+function startCards(){S.deck=shuffle(pool());S.i=0;S.flip=false;go('cards');speak(S.deck[0].en)}
+function cards(){
+ const w=S.deck[S.i];
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ חזרה</button><span>${S.i+1} / ${S.deck.length}</span></div>
+ <div class="card flipcard" onclick="flip()"><div class="big">${pic(w.em)}</div><div class="en word">${w.en}</div>
+ <div class="he">${S.flip?w.he:'👆 לחצו כדי לראות בעברית'}</div></div>
+ <button class="speak" onclick="speak('${w.en}')">🔊</button>
+ <div class="nav"><button class="btn alt" onclick="step(-1)">→ הקודם</button><button class="btn" onclick="step(1)">הבא ←</button></div>`;
+}
+function flip(){S.flip=!S.flip;speak(S.deck[S.i].en);cards()}
+function step(d){S.i=(S.i+d+S.deck.length)%S.deck.length;S.flip=false;cards();speak(S.deck[S.i].en)}
+
+/* quiz + listen */
+function startQuiz(){mkQuiz(['he','pic'])}
+function startListen(){mkQuiz(['pic'])}
+function startLetter(){mkQuiz(['letter'])}
+function mkQuiz(types){
+ const p=pool(),qs=prioritize(p).slice(0,CAP).map(w=>{
+  const type=types[Math.floor(Math.random()*types.length)];
+  if(type==='letter'){const L=w.en[0].toUpperCase();
+   const wrongL=shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>c!==L)).slice(0,3);
+   return{w,type,L,opts:shuffle([L,...wrongL])};}
+  const pl=p.length>=4?p:ALL;
+  const key=type==='he'?'he':'em';
+  const wrong=shuffle(pl.filter(x=>x[key]!==w[key]&&x.em!==w.em)).slice(0,3);
+  return{w,type,opts:shuffle([w,...wrong])};
+ });
+ resetSession();S.q=qs;S.qi=0;S.score=0;S.locked=false;S.mode=types[0]==='letter'?'letter':types.length===1?'listen':'quiz';go('quiz');speakQ();
+}
+function speakQ(){if(S.q[S.qi].type!=='letter')speak(S.q[S.qi].w.en)}
+function quiz(){
+ const q=S.q[S.qi],w=q.w;
+ let head;
+ if(q.type==='he')head=`<div class="big">${pic(w.em)}</div><div class="he">מה זה בעברית?</div>`;
+ else if(q.type==='letter')head=`<div class="big">${pic(w.em)}</div><div class="he">${w.he}</div><div class="he" style="font-size:18px;color:#888">באיזו אות מתחילה המילה באנגלית?</div>`;
+ else head=`<div class="he">🎧 מה שמעתם? בחרו את התמונה</div>`;
+ const spk=q.type==='letter'?'':`<button class="speak" onclick="speak('${w.en}')">🔊</button>`;
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button></div>${hud()}
+ <div class="card">${head}${spk}</div>
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.type==='he'?'':q.type==='letter'?'letter':'imgopt'}" id="o${i}" onclick="ans(${i})">${q.type==='he'?o.he:q.type==='letter'?o+' '+o.toLowerCase():pic(o.em,'optpic')}</button>`).join('')}</div>`;
+}
+function ans(i){
+ if(S.locked)return;S.locked=true;
+ const q=S.q[S.qi],right=q.type==='letter'?q.L:q.w,ok=q.opts[i]===right;
+ document.getElementById('o'+i).classList.add(ok?'good':'bad');
+ if(!ok)document.getElementById('o'+q.opts.indexOf(right)).classList.add('good');
+ S.answered++;if(ok){S.score++;award(true)}else lose();credit(q.w,ok);saveGame(S.qi+1);speak(q.w.en);if(ok){const g=document.querySelector('.gain');g.textContent=S.gain;g.className='gain show'}
+ later(()=>{S.gain='';S.locked=false;S.qi++;if(sessionDone()||S.qi>=S.q.length){finish(S.score,S.answered)}else{quiz();speakQ()}},ok?1100:1900);
+}
+
+/* spelling */
+function startSpell(){S.deck=prioritize(pool());S.i=0;S.score=0;resetSession();nextSpell(true)}
+function nextSpell(first){
+ if(sessionDone()||S.i>=Math.min(S.deck.length,CAP))return finish(S.score,Math.max(1,S.answered));
+ S.gain='';const w=S.deck[S.i],chars=[...w.en];
+ S.sp={w,chars,pos:0,tiles:shuffle(chars.map((c,k)=>({c,k})).filter(t=>t.c!==' ')),used:new Set(),mist:0,done:false};
+ if(first)go('spell');else spell();
+ speak(w.en);
+}
+function spell(){
+ const s=S.sp,w=s.w;
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ יציאה</button></div>${hud()}
+ <div class="card"><div class="big">${pic(w.em)}</div><div class="he">${w.he}</div>
+ <button class="speak" onclick="speak('${w.en}')">🔊</button>
+ <div class="slots" id="slots">${s.chars.map((c,k)=>c===' '?'<div class="slot sp"></div>':`<div class="slot">${k<s.pos?c:''}</div>`).join('')}</div>
+ <div class="msg" id="msg"></div></div>
+ <div class="tiles">${s.tiles.map((t,j)=>`<button class="tile ${s.used.has(j)?'used':''}" id="t${j}" onclick="tap(${j})">${t.c.toLowerCase()}</button>`).join('')}</div>
+ <div class="nav"><button class="btn alt" onclick="skip()">דלג ←</button></div>`;
+}
+function tap(j){
+ const s=S.sp;if(s.done||s.used.has(j))return;
+ while(s.chars[s.pos]===' ')s.pos++;
+ if(s.tiles[j].c.toLowerCase()===s.chars[s.pos].toLowerCase()){
+  s.used.add(j);s.pos++;
+  if(s.chars[s.pos]===' ')s.pos++;
+  spell();
+  if(s.pos>=s.chars.length){
+   s.done=true;S.answered++;
+   if(s.mist===0){S.score++;award(true);credit(s.w,true)}else{award(false);credit(s.w,false)}
+   saveGame(S.i+1);spell();document.getElementById('msg').textContent='🎉 כל הכבוד!';
+   speak(s.w.en);later(()=>{S.i++;nextSpell()},1500);
+  }
+ }else{
+  s.mist++;const b=document.getElementById('t'+j);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+ }
+}
+function skip(){S.answered++;lose();credit(S.sp.w,false);saveGame(S.i+1);S.i++;nextSpell()}
+
+/* result */
+function finish(score,total){
+ const r=score/total,st=r>=.9?3:r>=.6?2:1;stats.stars+=st;save();const sec=Math.round((Date.now()-S.t0)/1000);saveGame(0,true,{st});S.res={score,total,st,pts:S.pts,time:Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};go('result');
+}
+function result(){
+ const {score,total,st,pts,time}=S.res;
+ $.innerHTML=`<div class="card res"><div class="big pop">${pic('2b50').repeat(st)}</div><h1>${st===3?'מעולה!':st===2?'יפה מאוד!':'אפשר לשפר, נסי שוב!'}</h1>
+ <p style="font-size:22px">${score} תשובות נכונות מתוך ${total}</p>
+ <p style="font-size:26px;font-weight:900;color:#e8590c">⭐ ${pts} נקודות!</p><p>💎 סה"כ שלך: ${stats.total} · ⏱️ ${time} דקות</p>
+ <div class="nav"><button class="btn alt" onclick="go('home')">לתפריט</button><button class="btn" onclick="again()">עוד פעם</button></div></div>`;
+}
+function again(){S.mode==='spell'?startSpell():S.mode==='letter'?startLetter():S.mode==='listen'?startListen():startQuiz()}
+const _ss=startSpell;startSpell=function(){S.mode='spell';_ss()};
+const MODES={quiz:['🎯','חידון'],listen:['🎧','שמיעה'],letter:['🔠','אות ראשונה'],spell:['🔤','איות']};
+const byEn=Object.fromEntries(ALL.map(w=>[w.en,w]));
+function snapshot(next){
+ if(S.mode==='spell')return{deck:S.deck.map(w=>w.en),i:next,score:S.score};
+ return{q:S.q.map(q=>({e:q.w.en,t:q.type,L:q.L,o:q.type==='letter'?q.opts:q.opts.map(o=>o.en)})),qi:next,score:S.score};
+}
+function saveGame(next,done,extra){
+ let g=stats.games.find(x=>x.id===S.gid);
+ if(!g){S.gid=Date.now();g={id:S.gid};stats.games.unshift(g);stats.games=stats.games.slice(0,15)}
+ Object.assign(g,{mode:S.mode,upd:Date.now(),pts:S.pts,answered:S.answered,streak:S.streak,score:S.score,el:Date.now()-S.t0,done:!!done,snap:done?null:snapshot(next)},extra||{});
+ save();
+}
+function resumeGame(id){
+ const g=stats.games.find(x=>x.id===id);if(!g||g.done||!g.snap)return;
+ S.gid=id;S.mode=g.mode;S.pts=g.pts;S.streak=g.streak||0;S.answered=g.answered;S.score=g.score||0;S.gain='';S.t0=Date.now()-(g.el||0);S.locked=false;
+ const sn=g.snap;
+ if(g.mode==='spell'){S.deck=sn.deck.map(e=>byEn[e]);S.i=sn.i;nextSpell(true)}
+ else{S.q=sn.q.map(x=>({w:byEn[x.e],type:x.t,L:x.L,opts:x.t==='letter'?x.o:x.o.map(e=>byEn[e])}));S.qi=sn.qi;
+  if(sessionDone()||S.qi>=S.q.length){finish(S.score,Math.max(1,S.answered));return}
+  go('quiz');speakQ()}
+}
+function showHistory(){
+ const gs=stats.games.filter(g=>g.answered>0);
+ $.innerHTML=`<div class="top"><button class="back" onclick="go('home')">→ חזרה</button><b>📅 המשחקים האחרונים</b></div>`+(gs.length?gs.map(g=>{
+  const [ic,nm]=MODES[g.mode]||['🎮','משחק'],pct=Math.min(100,g.pts/GOAL*100);
+  const d=new Date(g.upd).toLocaleString('he-IL',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  return `<div class="card game"><div class="gtop"><span class="gname">${ic} ${nm}</span><span class="gdate">${d}</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="gbot"><span>⭐ ${g.pts}/${GOAL} · ${g.score}/${g.answered} נכון</span>${g.done?'<span class="ok">✅ הושלם</span>':`<button class="btn sm" onclick="resumeGame(${g.id})">▶️ המשך</button>`}</div></div>`}).join(''):'<div class="card">עוד לא שיחקת. בואו נתחיל!</div>');
+}
+function resetSession(){S.gid=null;S.pts=0;S.streak=0;S.answered=0;S.gain='';S.t0=Date.now()}
+function hud(){
+ const rem=Math.max(0,GOAL-S.pts);
+ const msg=rem===0?'סיימת!':rem<=20?'🔥 כמעט שם! עוד '+rem+' נקודות':'עוד '+rem+' נקודות לסיום';
+ return `<div class="hud"><div class="hudtop"><span>⭐ <b>${S.pts}</b> / ${GOAL}</span><span>${msg}</span></div>
+ <div class="bar"><i style="width:${Math.min(100,S.pts/GOAL*100)}%"></i></div>
+ <div class="hudsub"><span>${S.streak>1?'🔥 רצף של '+S.streak:'&nbsp;'}</span><span>💎 סה"כ שלך: ${stats.total}</span></div></div>
+ <div class="gain ${S.gain?'show':''}">${S.gain}</div>`;
+}
+function award(full){
+ S.streak=full?S.streak+1:0;
+ const g=full?Math.min(20,10+(S.streak-1)*2):5;
+ S.pts+=g;stats.total=(stats.total||0)+g;save();S.gain='+'+g+(S.streak>1?' 🔥':'');return g;
+}
+function lose(){S.streak=0;S.gain=''}
+const sessionDone=()=>S.pts>=GOAL||S.answered>=CAP;
+render();
+</script>
+</body>
+</html>
