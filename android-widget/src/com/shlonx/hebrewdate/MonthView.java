@@ -4,7 +4,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
-import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
@@ -66,9 +66,8 @@ final class MonthView {
                 }
 
                 RemoteViews cell = new RemoteViews(context.getPackageName(), R.layout.cell);
-                cell.setTextViewText(R.id.dates, dates(day.get(Calendar.DAY_OF_MONTH), date, inMonth));
-                cell.setTextViewText(R.id.events, names);
-                cell.setTextColor(R.id.events, inMonth ? 0xFFF4D58D : 0x66F4D58D);
+                cell.setTextViewText(R.id.cell,
+                        text(day.get(Calendar.DAY_OF_MONTH), date, names, inMonth));
                 int background = key == todayKey ? R.drawable.cell_today
                         : key == selected ? R.drawable.cell_selected
                         : yomTov ? R.drawable.cell_yomtov
@@ -89,16 +88,26 @@ final class MonthView {
         return views;
     }
 
-    /** The Gregorian day in bold, followed by the Hebrew day, smaller. */
-    private static CharSequence dates(int gregorian, HebrewDate date, boolean inMonth) {
-        String number = String.valueOf(gregorian);
-        SpannableString text = new SpannableString(number + " " + HebrewDate.gematria(date.day));
-        int split = number.length(), end = text.length(), flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
-        text.setSpan(new StyleSpan(Typeface.BOLD), 0, split, flags);
-        text.setSpan(new ForegroundColorSpan(inMonth ? 0xFFFFFFFF : 0x66FFFFFF), 0, split, flags);
-        text.setSpan(new RelativeSizeSpan(0.75f), split, end, flags);
-        text.setSpan(new ForegroundColorSpan(inMonth ? 0xFFAEB8D6 : 0x66AEB8D6), split, end, flags);
+    /** The Gregorian day in bold and the Hebrew day on the first line, then the events. */
+    private static CharSequence text(int gregorian, HebrewDate date, CharSequence events,
+            boolean inMonth) {
+        SpannableStringBuilder text = new SpannableStringBuilder();
+        int dim = inMonth ? 0xFF000000 : 0x66000000;
+        append(text, String.valueOf(gregorian), dim | 0xFFFFFF, 1f);
+        text.setSpan(new StyleSpan(Typeface.BOLD), 0, text.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        append(text, " " + HebrewDate.gematria(date.day), dim | 0xAEB8D6, 0.75f);
+        if (events.length() > 0) append(text, "\n" + events, dim | 0xF4D58D, 0.72f);
         return text;
+    }
+
+    private static void append(SpannableStringBuilder text, String part, int color, float size) {
+        int start = text.length();
+        text.append(part);
+        text.setSpan(new ForegroundColorSpan(color), start, text.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new RelativeSizeSpan(size), start, text.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private static PendingIntent month(Context context, int widgetId, int index) {

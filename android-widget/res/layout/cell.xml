@@ -1,28 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The whole cell is one TextView: with separate views the dates were clipped on a real phone. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cell"
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
     android:layout_margin="1dp"
-    android:orientation="vertical">
-
-    <!-- One TextView for both dates: a nested row of two was clipped on a real phone. -->
-    <TextView
-        android:id="@+id/dates"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:maxLines="1"
-        android:paddingTop="1dp"
-        android:textSize="14sp" />
-
-    <TextView
-        android:id="@+id/events"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:ellipsize="end"
-        android:gravity="center_horizontal"
-        android:maxLines="5"
-        android:textSize="10sp" />
-</LinearLayout>
+    android:ellipsize="end"
+    android:gravity="top|center_horizontal"
+    android:maxLines="6"
+    android:paddingTop="2dp"
+    android:textSize="14sp" />
