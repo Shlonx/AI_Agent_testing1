@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/background"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- The layout is right to left, so the first arrow is on the right. -->
+        <TextView android:id="@+id/previous" style="@style/Button" android:text="▶" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView android:id="@+id/today" style="@style/Button" android:text="היום" />
+
+        <TextView android:id="@+id/next" style="@style/Button" android:text="◀" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView style="@style/Weekday" android:text="א׳" />
+        <TextView style="@style/Weekday" android:text="ב׳" />
+        <TextView style="@style/Weekday" android:text="ג׳" />
+        <TextView style="@style/Weekday" android:text="ד׳" />
+        <TextView style="@style/Weekday" android:text="ה׳" />
+        <TextView style="@style/Weekday" android:text="ו׳" />
+        <TextView style="@style/Weekday" android:text="שבת" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/week0" style="@style/Week" />
+    <LinearLayout android:id="@+id/week1" style="@style/Week" />
+    <LinearLayout android:id="@+id/week2" style="@style/Week" />
+    <LinearLayout android:id="@+id/week3" style="@style/Week" />
+    <LinearLayout android:id="@+id/week4" style="@style/Week" />
+    <LinearLayout android:id="@+id/week5" style="@style/Week" />
+
+    <TextView
+        android:id="@+id/details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="3"
+        android:paddingTop="3dp"
+        android:textColor="#F4D58D"
+        android:textSize="12sp" />
+</LinearLayout>
