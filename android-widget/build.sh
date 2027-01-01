@@ -11,7 +11,7 @@ rm -rf build && mkdir -p build/gen build/classes build/res
 
 aapt2 compile --dir res -o build/res/res.zip
 aapt2 link -o build/unsigned.apk -I "$JAR" --manifest AndroidManifest.xml --java build/gen \
-    --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 build/res/res.zip
+    --min-sdk-version 21 --target-sdk-version 34 --version-code 2 --version-name 2.0 build/res/res.zip
 javac -nowarn --release 8 -encoding utf-8 -cp "$JAR" -d build/classes \
     $(find src build/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=21 --output=build/classes.dex build/classes

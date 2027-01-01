@@ -10,23 +10,39 @@ public final class HebrewDate {
     public final int month;
     public final int day;
 
-    private HebrewDate(int year, int month, int day) {
+    /** Fixed day number; fixed % 7 is the weekday, 0 = Sunday, 6 = Saturday. */
+    public final long fixed;
+
+    private HebrewDate(long fixed, int year, int month, int day) {
+        this.fixed = fixed;
         this.year = year;
         this.month = month;
         this.day = day;
     }
 
     public static HebrewDate fromGregorian(int y, int m, int d) {
-        long fixed = fixedFromGregorian(y, m, d);
-        int year = y + 3761;
-        while (newYear(year) > fixed) year--;
+        return fromFixed(fixedFromGregorian(y, m, d));
+    }
+
+    static HebrewDate fromFixed(long fixed) {
+        int year = (int) ((fixed - EPOCH) / 366) + 1;
+        while (newYear(year + 1) <= fixed) year++;
         int month = 7;
         long start = newYear(year);
         while (fixed >= start + monthLength(year, month)) {
             start += monthLength(year, month);
             month = month == lastMonth(year) ? 1 : month + 1;
         }
-        return new HebrewDate(year, month, (int) (fixed - start) + 1);
+        return new HebrewDate(fixed, year, month, (int) (fixed - start) + 1);
+    }
+
+    /** Fixed day number of a Hebrew date (months as in {@link #month}). */
+    static long toFixed(int year, int month, int day) {
+        long fixed = newYear(year);
+        for (int m = 7; m != month; m = m == lastMonth(year) ? 1 : m + 1) {
+            fixed += monthLength(year, m);
+        }
+        return fixed + day - 1;
     }
 
     static long fixedFromGregorian(int y, int m, int d) {
@@ -40,7 +56,7 @@ public final class HebrewDate {
         return (7 * year + 1) % 19 < 7;
     }
 
-    private static int lastMonth(int year) {
+    static int lastMonth(int year) {
         return isLeap(year) ? 13 : 12;
     }
 
@@ -51,7 +67,7 @@ public final class HebrewDate {
         return (3 * (days + 1)) % 7 < 3 ? days + 1 : days;
     }
 
-    private static long newYear(int year) {
+    static long newYear(int year) {
         long prev = elapsedDays(year - 1), cur = elapsedDays(year), next = elapsedDays(year + 1);
         int delay = next - cur == 356 ? 2 : (cur - prev == 382 ? 1 : 0);
         return EPOCH + cur + delay;

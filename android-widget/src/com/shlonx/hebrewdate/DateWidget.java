@@ -7,25 +7,45 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.net.Uri;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
-import java.util.TimeZone;
 
 public class DateWidget extends AppWidgetProvider {
     private static final String REFRESH = "com.shlonx.hebrewdate.REFRESH";
-    // Centre of Israel; used only when the phone is on Israel time.
-    private static final double LATITUDE = 32.0;
-    private static final double LONGITUDE = 34.9;
+    static final String MONTH = "com.shlonx.hebrewdate.MONTH";
+    static final String SELECT = "com.shlonx.hebrewdate.SELECT";
+    static final String TODAY = "com.shlonx.hebrewdate.TODAY";
+    private static final String VALUE = "value";
+
+    // From this size, in dp, the widget shows the month.
+    private static final int MONTH_MIN_WIDTH = 250;
+    private static final int MONTH_MIN_HEIGHT = 280;
 
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         String action = intent.getAction();
-        if (!AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action)
-                && !AppWidgetManager.ACTION_APPWIDGET_DISABLED.equals(action)) {
-            refresh(context);
+        if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action)
+                || AppWidgetManager.ACTION_APPWIDGET_DISABLED.equals(action)
+                || AppWidgetManager.ACTION_APPWIDGET_DELETED.equals(action)
+                || AppWidgetManager.ACTION_APPWIDGET_OPTIONS_CHANGED.equals(action)) {
+            return;
         }
+        int id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
+        int value = intent.getIntExtra(VALUE, 0);
+        if (MONTH.equals(action)) {
+            prefs(context).edit().putInt("month" + id, value).remove("day" + id).apply();
+        } else if (SELECT.equals(action)) {
+            prefs(context).edit().putInt("day" + id, value).apply();
+        } else if (TODAY.equals(action)) {
+            forget(context, id);
+        }
+        refresh(context);
     }
 
     @Override
@@ -34,8 +54,39 @@ public class DateWidget extends AppWidgetProvider {
     }
 
     @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id,
+            Bundle options) {
+        refresh(context);
+    }
+
+    @Override
+    public void onDeleted(Context context, int[] ids) {
+        for (int id : ids) forget(context, id);
+    }
+
+    @Override
     public void onDisabled(Context context) {
         alarms(context).cancel(refreshIntent(context));
+    }
+
+    static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences("widget", Context.MODE_PRIVATE);
+    }
+
+    private static void forget(Context context, int id) {
+        prefs(context).edit().remove("month" + id).remove("day" + id).apply();
+    }
+
+    static PendingIntent action(Context context, String action, int widgetId, int value) {
+        Intent intent = new Intent(context, DateWidget.class)
+                .setAction(action)
+                // Makes each button a distinct PendingIntent.
+                .setData(Uri.parse("hebrewdate://" + widgetId + "/" + value))
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                .putExtra(VALUE, value);
+        // 0x04000000 is FLAG_IMMUTABLE.
+        return PendingIntent.getBroadcast(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
     }
 
     private static void refresh(Context context) {
@@ -43,50 +94,37 @@ public class DateWidget extends AppWidgetProvider {
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, DateWidget.class));
         if (ids.length == 0) return;
 
-        Calendar now = Calendar.getInstance();
-        Calendar midnight = (Calendar) now.clone();
-        midnight.add(Calendar.DAY_OF_MONTH, 1);
-        midnight.set(Calendar.HOUR_OF_DAY, 0);
-        midnight.set(Calendar.MINUTE, 0);
-        midnight.set(Calendar.SECOND, 0);
-        midnight.set(Calendar.MILLISECOND, 0);
-
-        long next = midnight.getTimeInMillis();
-        boolean afterSunset = false;
-        if (isIsrael(TimeZone.getDefault())) {
-            long sunset = sunsetMillis(now);
-            if (now.getTimeInMillis() >= sunset) afterSunset = true;
-            else next = sunset;
+        Today today = new Today();
+        for (int id : ids) {
+            manager.updateAppWidget(id, isLarge(context, manager.getAppWidgetOptions(id))
+                    ? MonthView.build(context, id, today) : dateOnly(context, today));
         }
 
-        Calendar day = (Calendar) now.clone();
-        if (afterSunset) day.add(Calendar.DAY_OF_MONTH, 1);
-        HebrewDate date = HebrewDate.fromGregorian(day.get(Calendar.YEAR),
-                day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH));
+        // Inexact and non-waking: needs no permission and runs when the phone is next awake.
+        alarms(context).set(AlarmManager.RTC, today.nextChange + 1000, refreshIntent(context));
+    }
+
+    private static boolean isLarge(Context context, Bundle options) {
+        boolean landscape = context.getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        int width = options.getInt(landscape ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+        int height = options.getInt(landscape ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+                : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        return width >= MONTH_MIN_WIDTH && height >= MONTH_MIN_HEIGHT;
+    }
+
+    private static RemoteViews dateOnly(Context context, Today today) {
+        Calendar day = (Calendar) today.civil.clone();
+        if (today.afterSunset) day.add(Calendar.DAY_OF_MONTH, 1);
         String[] weekdays = {"יום ראשון", "יום שני", "יום שלישי", "יום רביעי",
                 "יום חמישי", "יום שישי", "שבת"};
         String weekday = weekdays[day.get(Calendar.DAY_OF_WEEK) - 1];
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-        views.setTextViewText(R.id.weekday, afterSunset ? "אור ל" + weekday : weekday);
-        views.setTextViewText(R.id.date, date.format());
-        manager.updateAppWidget(ids, views);
-
-        // Inexact and non-waking: needs no permission and runs when the phone is next awake.
-        alarms(context).set(AlarmManager.RTC, next + 1000, refreshIntent(context));
-    }
-
-    private static boolean isIsrael(TimeZone zone) {
-        String id = zone.getID();
-        return id.equals("Asia/Jerusalem") || id.equals("Asia/Tel_Aviv") || id.equals("Israel");
-    }
-
-    private static long sunsetMillis(Calendar local) {
-        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        utc.clear();
-        utc.set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH));
-        double minutes = Sunset.utcMinutes(utc.get(Calendar.DAY_OF_YEAR), LATITUDE, LONGITUDE);
-        return utc.getTimeInMillis() + Math.round(minutes * 60000);
+        views.setTextViewText(R.id.weekday, today.afterSunset ? "אור ל" + weekday : weekday);
+        views.setTextViewText(R.id.date, Today.hebrew(day).format());
+        return views;
     }
 
     private static AlarmManager alarms(Context context) {
@@ -95,7 +133,6 @@ public class DateWidget extends AppWidgetProvider {
 
     private static PendingIntent refreshIntent(Context context) {
         Intent intent = new Intent(context, DateWidget.class).setAction(REFRESH);
-        // 0x04000000 is FLAG_IMMUTABLE.
         return PendingIntent.getBroadcast(context, 0, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
     }
