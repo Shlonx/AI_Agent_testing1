@@ -3,6 +3,12 @@ package com.shlonx.hebrewdate;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -60,11 +66,8 @@ final class MonthView {
                 }
 
                 RemoteViews cell = new RemoteViews(context.getPackageName(), R.layout.cell);
-                cell.setTextViewText(R.id.gregorian, String.valueOf(day.get(Calendar.DAY_OF_MONTH)));
-                cell.setTextViewText(R.id.hebrew, HebrewDate.gematria(date.day));
+                cell.setTextViewText(R.id.dates, dates(day.get(Calendar.DAY_OF_MONTH), date, inMonth));
                 cell.setTextViewText(R.id.events, names);
-                cell.setTextColor(R.id.gregorian, inMonth ? 0xFFFFFFFF : 0x66FFFFFF);
-                cell.setTextColor(R.id.hebrew, inMonth ? 0xFFAEB8D6 : 0x66AEB8D6);
                 cell.setTextColor(R.id.events, inMonth ? 0xFFF4D58D : 0x66F4D58D);
                 int background = key == todayKey ? R.drawable.cell_today
                         : key == selected ? R.drawable.cell_selected
@@ -84,6 +87,18 @@ final class MonthView {
         views.setOnClickPendingIntent(R.id.today,
                 DateWidget.action(context, DateWidget.TODAY, widgetId, 0));
         return views;
+    }
+
+    /** The Gregorian day in bold, followed by the Hebrew day, smaller. */
+    private static CharSequence dates(int gregorian, HebrewDate date, boolean inMonth) {
+        String number = String.valueOf(gregorian);
+        SpannableString text = new SpannableString(number + " " + HebrewDate.gematria(date.day));
+        int split = number.length(), end = text.length(), flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
+        text.setSpan(new StyleSpan(Typeface.BOLD), 0, split, flags);
+        text.setSpan(new ForegroundColorSpan(inMonth ? 0xFFFFFFFF : 0x66FFFFFF), 0, split, flags);
+        text.setSpan(new RelativeSizeSpan(0.75f), split, end, flags);
+        text.setSpan(new ForegroundColorSpan(inMonth ? 0xFFAEB8D6 : 0x66AEB8D6), split, end, flags);
+        return text;
     }
 
     private static PendingIntent month(Context context, int widgetId, int index) {

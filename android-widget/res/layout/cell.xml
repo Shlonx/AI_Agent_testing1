@@ -7,29 +7,15 @@
     android:layout_margin="1dp"
     android:orientation="vertical">
 
-    <LinearLayout
+    <!-- One TextView for both dates: a nested row of two was clipped on a real phone. -->
+    <TextView
+        android:id="@+id/dates"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/gregorian"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/hebrew"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:paddingLeft="3dp"
-            android:paddingRight="3dp"
-            android:textSize="10sp" />
-    </LinearLayout>
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:paddingTop="1dp"
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/events"
@@ -37,7 +23,6 @@
         android:layout_height="match_parent"
         android:ellipsize="end"
         android:gravity="center_horizontal"
-        android:includeFontPadding="false"
-        android:maxLines="4"
-        android:textSize="8sp" />
+        android:maxLines="5"
+        android:textSize="10sp" />
 </LinearLayout>
